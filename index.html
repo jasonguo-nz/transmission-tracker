@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Tracking the cost, schedule and causes of overruns on the biggest electricity transmission projects in Australia and New Zealand.">
+<style>body{margin:0}</style></head><body>
+<title>Transmission Megaproject Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@500;700;800;900&family=Chivo+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a project controls report for the east coast grid build. Summary strip, then one panel per question (cost, time, where, which, why), with a slide in dossier for each project. */
+:root {
+  --bg: #eceff2;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --ink: #0f1720;
+  --ink-2: #2d3844;
+  --muted: #5a6572;
+  --line: #d5dbe1;
+  --line-strong: #b6c0ca;
+  --accent: #1d4f91;
+  --accent-soft: #e3ecf7;
+  --hot: #c2410c;
+  --hot-soft: #fbe6da;
+  --good: #1d7a4b;
+  --good-soft: #dcf0e4;
+  --p-planning: #c7d7ea;
+  --p-approvals: #98b6dc;
+  --p-earlyworks: #6a93cb;
+  --p-construction: #3a6fb3;
+  --p-energising: #1d4c8c;
+  --p-complete: #0c2a52;
+  --land: #e0e5ea;
+  --land-edge: #b3bdc7;
+  --scrim: rgba(12, 18, 26, .38);
+  --shadow: 0 18px 50px rgba(15, 23, 32, .18);
+  --display: "Chivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1016; --surface: #131a22; --surface-2: #19222c; --ink: #e7ecf1; --ink-2: #c3ccd5; --muted: #93a0ad;
+    --line: #25303b; --line-strong: #394756; --accent: #8fb9ff; --accent-soft: #1b2a40;
+    --hot: #ff8c52; --hot-soft: #3b2418; --good: #52c68f; --good-soft: #15321f;
+    --p-planning: #2a4262; --p-approvals: #365d8f; --p-earlyworks: #4c79b6; --p-construction: #6f9bd8; --p-energising: #9ebfee; --p-complete: #d2e2f8;
+    --land: #1a232d; --land-edge: #33414f; --scrim: rgba(0, 0, 0, .55); --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1016; --surface: #131a22; --surface-2: #19222c; --ink: #e7ecf1; --ink-2: #c3ccd5; --muted: #93a0ad;
+  --line: #25303b; --line-strong: #394756; --accent: #8fb9ff; --accent-soft: #1b2a40;
+  --hot: #ff8c52; --hot-soft: #3b2418; --good: #52c68f; --good-soft: #15321f;
+  --p-planning: #2a4262; --p-approvals: #365d8f; --p-earlyworks: #4c79b6; --p-construction: #6f9bd8; --p-energising: #9ebfee; --p-complete: #d2e2f8;
+  --land: #1a232d; --land-edge: #33414f; --scrim: rgba(0, 0, 0, .55); --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+a { color: var(--accent); text-underline-offset: 2px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: 20px; }
+
+/* Masthead */
+.masthead { padding-block: 34px 22px; }
+.masthead .wrap { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(34px, 6vw, 58px); line-height: .98; letter-spacing: -.01em; margin: 0; text-wrap: balance; max-width: 16ch; }
+.lede { font-size: 17px; color: var(--ink-2); max-width: 66ch; margin: 0; }
+.hint { font-size: 13.5px; color: var(--muted); margin: 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hint b { font-weight: 600; color: var(--ink-2); }
+
+/* Jump nav */
+.jump { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-block: 1px solid var(--line); }
+.jump .wrap { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-block: 8px; }
+.jump .wrap::-webkit-scrollbar { display: none; }
+.jump a { flex: none; text-decoration: none; color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 6px 10px; border-radius: 999px; }
+.jump a:hover, .jump a.on { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+
+main.wrap { display: grid; gap: 22px; padding-block: 22px 40px; }
+section.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 16px; min-width: 0; }
+.panel-head { display: grid; gap: 4px; }
+.panel-head .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 16px; }
+h2 { font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.15; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 700; font-size: 17px; margin: 0; }
+.sub { color: var(--muted); font-size: 14px; margin: 0; max-width: 72ch; }
+.kicker { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Summary */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; background: var(--surface-2); }
+.kpi .v { font-family: var(--display); font-weight: 800; font-size: 34px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.kpi .v.hot { color: var(--hot); }
+.kpi .k { font-size: 13.5px; color: var(--muted); }
+.headline { font-size: 16px; margin: 0; max-width: 72ch; }
+.headline b { font-weight: 700; }
+.phasebar { display: grid; gap: 8px; }
+.phasebar .bar { display: flex; height: 16px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--surface); }
+.phasebar .bar span { display: block; min-width: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.seg-ctl { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--surface-2); }
+.seg-ctl button { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.seg-ctl button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.ctl-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+/* Dumbbell charts */
+.dchart { display: grid; gap: 2px; }
+.drow { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 14px; align-items: center; padding-block: 6px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.drow:last-of-type { border-bottom: 0; }
+.dname { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; line-height: 1.25; min-width: 0; }
+.dname:hover span.n { text-decoration: underline; text-underline-offset: 3px; }
+.dname:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.dtrack { position: relative; height: 30px; }
+.dtrack .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); opacity: .75; }
+.dtrack .now { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--accent); opacity: .7; }
+.dtrack .segm { position: absolute; top: 50%; height: 4px; transform: translateY(-50%); background: var(--hot); border-radius: 2px; }
+.dtrack .segm.good { background: var(--good); }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%); }
+.dot.base { background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--muted); }
+.dot.mid { width: 8px; height: 8px; background: var(--muted); box-shadow: 0 0 0 2px var(--surface); }
+.dot.latest { background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
+.dot.ok { background: var(--good); box-shadow: 0 0 0 2px var(--surface); }
+.dot.hit { width: 26px; height: 26px; background: transparent; box-shadow: none; z-index: 2; cursor: pointer; }
+.dval { display: grid; gap: 0; justify-items: start; font-variant-numeric: tabular-nums; }
+.dval b { font-family: var(--display); font-weight: 800; font-size: 17px; }
+.dval b.up { color: var(--hot); }
+.dval b.ok { color: var(--good); }
+.dval small { font-size: 12.5px; color: var(--muted); }
+.daxis { display: grid; grid-template-columns: 200px minmax(0, 1fr) 150px; gap: 14px; }
+.daxis .ticks { position: relative; height: 22px; }
+.daxis .ticks span { position: absolute; transform: translateX(-50%); font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; top: 4px; }
+.daxis .ticks span.now { color: var(--accent); font-weight: 500; }
+.chart-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: center; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); align-items: center; }
+.key i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.key .k-base { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--muted); }
+.key .k-mid { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.key .k-latest { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.key .k-seg { width: 22px; height: 4px; border-radius: 2px; background: var(--hot); }
+.key .k-ok { width: 12px; height: 12px; border-radius: 50%; background: var(--good); }
+.key .k-rng { width: 22px; height: 2px; background: var(--ink-2); opacity: .5; position: relative; }
+.key .k-now { width: 0; height: 14px; border-left: 2px dashed var(--accent); }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* Scorecard */
+.scatter-box { position: relative; padding: 34px 8px 52px 64px; }
+.quads { display: none; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.quad { border-radius: 12px; padding: 12px 14px; display: grid; gap: 8px; border: 1px solid var(--line); }
+.quad.good { background: var(--good-soft); }
+.quad.bad { background: var(--hot-soft); }
+.quad h3 { font-size: 15px; }
+.quad p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.quad .qitems { display: grid; gap: 6px; }
+.qitem { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; background: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 14px; font-weight: 600; }
+.qitem:focus-visible { outline: 2px solid var(--accent); }
+.qitem small { font-family: var(--mono); font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.scatter { position: relative; aspect-ratio: 16 / 8.5; border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.scatter .zone { position: absolute; border-radius: 6px; }
+.scatter .zone.good { background: var(--good-soft); }
+.scatter .zone.bad { background: var(--hot-soft); opacity: .7; }
+.scatter .zlab { position: absolute; font-size: 12px; font-weight: 600; color: var(--muted); }
+.scatter .gx, .scatter .gy { position: absolute; background: var(--line); }
+.scatter .gx { top: 0; bottom: 0; width: 1px; }
+.scatter .gy { left: 0; right: 0; height: 1px; }
+.scatter .gx.zero, .scatter .gy.zero { background: var(--line-strong); }
+.scatter .tx, .scatter .ty { position: absolute; font-family: var(--mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.scatter .tx { bottom: -24px; transform: translateX(-50%); }
+.scatter .ty { right: calc(100% + 8px); transform: translateY(-50%); }
+.scatter .axis-t { position: absolute; font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.spt { all: unset; position: absolute; transform: translate(-50%, -50%); width: 16px; height: 16px; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px color-mix(in srgb, var(--ink) 25%, transparent); }
+.spt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.slab { position: absolute; font-size: 12.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; pointer-events: none; transform: translateY(-50%); }
+.slab.left { transform: translate(-100%, -50%); }
+.slab.above { transform: translate(-50%, -135%); }
+.slab.below { transform: translate(-50%, 45%); }
+
+/* Map */
+.map-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .8fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.nz-box { display: grid; gap: 6px; }
+.map-box { max-width: 560px; width: 100%; justify-self: center; }
+svg.map { width: 100%; height: auto; display: block; }
+.map .state { fill: var(--land); stroke: var(--land-edge); stroke-width: 1.4; }
+.map .slbl { fill: var(--muted); font-family: var(--mono); font-size: 20px; letter-spacing: .08em; opacity: .8; }
+.map .city { fill: var(--ink-2); }
+.map .clbl { fill: var(--ink-2); font-family: var(--body); font-size: 17px; font-weight: 600; }
+.map .halo { fill: none; stroke: var(--surface); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.map .route { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; transition: opacity .15s; }
+.map .route.planned { stroke-dasharray: 2 11; stroke-width: 6.5; }
+.map .hitline { fill: none; stroke: transparent; stroke-width: 22; cursor: pointer; }
+.map .pin { stroke: var(--surface); stroke-width: 2.5; cursor: pointer; }
+.map.focus .route, .map.focus .pin { opacity: .22; }
+.map.focus .route.on, .map.focus .pin.on { opacity: 1; }
+.map .plbl { font-family: var(--body); font-size: 16px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; pointer-events: none; }
+.maplist { display: grid; gap: 14px; }
+.maplist .grp { display: grid; gap: 4px; }
+.maplist .grp h3 { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.maplist button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 8px; font-size: 14px; }
+.maplist button:hover, .maplist button.on { background: var(--surface-2); }
+.maplist button:focus-visible { outline: 2px solid var(--accent); }
+.maplist button small { color: var(--muted); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+.linekey { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); align-items: center; }
+.linekey svg { vertical-align: middle; margin-right: 6px; }
+
+/* Register */
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 6px 10px; background: var(--surface); min-width: 0; flex: 1 1 220px; max-width: 320px; }
+.search input { border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; width: 100%; min-width: 0; }
+.search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink-2); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; padding: 6px 10px; }
+.active-filter { display: inline-flex; align-items: center; gap: 8px; background: var(--hot-soft); color: var(--ink); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 13px; font-weight: 600; }
+.active-filter button { border: 0; background: var(--surface); border-radius: 999px; padding: 2px 9px; cursor: pointer; font-size: 12.5px; }
+.count { font-size: 13px; color: var(--muted); margin-left: auto; }
+.table-box { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 900px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+th { background: var(--surface-2); font-family: var(--mono); font-size: 11.5px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; position: sticky; top: 0; }
+th button { all: unset; cursor: pointer; }
+th button:focus-visible { outline: 2px solid var(--accent); }
+th button::after { content: " \2195"; opacity: .45; }
+th button.sorted::after { opacity: 1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--surface-2); }
+.pname { all: unset; cursor: pointer; font-weight: 700; }
+.pname:hover { text-decoration: underline; text-underline-offset: 3px; }
+.pname:focus-visible { outline: 2px solid var(--accent); }
+td .own { display: block; font-size: 12.5px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.chg { display: inline-block; font-weight: 700; border-radius: 6px; padding: 1px 7px; font-size: 13px; }
+.chg.up { background: var(--hot-soft); color: var(--hot); }
+.chg.ok { background: var(--good-soft); color: var(--good); }
+.chg.na { color: var(--muted); font-weight: 500; }
+.empty { padding: 26px; text-align: center; color: var(--muted); }
+.cards { display: none; gap: 10px; }
+.pcard { all: unset; cursor: pointer; display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
+.pcard:focus-visible { outline: 2px solid var(--accent); }
+.pcard .pc-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.pcard .pc-top b { font-size: 15px; line-height: 1.3; }
+.pcard .pc-own { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.pcard .pc-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.pcard .pc-nums span { display: grid; }
+.pcard .pc-nums em { font-style: normal; font-size: 11.5px; color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .05em; }
+.pcard .pc-nums b { font-size: 14.5px; }
+.pcard .pc-nums b.up { color: var(--hot); }
+.pcard .pc-nums b.ok { color: var(--good); }
+.phone-only { display: none; }
+
+/* Why */
+.why { display: grid; gap: 10px; }
+.why button { all: unset; cursor: pointer; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 10px; border-radius: 10px; }
+.why button:hover { background: var(--surface-2); }
+.why button:focus-visible { outline: 2px solid var(--accent); }
+.why .wl b { display: block; font-size: 14.5px; }
+.why .wl small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.why .wbar { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.why .wfill { flex: none; height: 22px; border-radius: 0 4px 4px 0; background: var(--hot); opacity: .85; min-width: 4px; }
+.why .wn { flex: none; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.why .wp { flex: 1; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Lessons */
+.lessons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lesson { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; background: var(--surface-2); }
+.lesson.lead { grid-column: 1 / -1; background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
+.lesson.lead h3 { font-size: 21px; }
+.lesson.lead p { font-size: 15.5px; max-width: 80ch; }
+.lesson p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+.pchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pchip { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.pchip:hover { border-color: var(--accent); }
+.ours { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+
+/* What's changed */
+.news-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.feed li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.feed li:last-child { border-bottom: 0; }
+.feed .fd { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.feed .ft { font-size: 14px; display: grid; gap: 4px; }
+.feed .ft .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.feed .ft a { font-size: 12.5px; }
+.upcoming { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 10px; }
+.upcoming ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.upcoming li { display: grid; gap: 4px; font-size: 14px; }
+.upcoming li b { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--accent); }
+.upcoming li .pchip { justify-self: start; }
+.more-btn { justify-self: start; }
+
+/* Data centres */
+.dc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.dc-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; align-content: start; background: var(--surface-2); }
+.dc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dc-stats div { background: var(--surface); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.dc-stats b { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dc-stats span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.dc-card ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); display: grid; gap: 4px; }
+.dc-src { font-size: 12.5px; margin: 0; }
+.dc-list { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.dc-list div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr) minmax(0, 1.6fr); gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.dc-list div:last-child { border-bottom: 0; }
+.dc-list .h { background: var(--surface-2); font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Unit cost */
+.unit { display: grid; gap: 4px; }
+.urow { display: grid; grid-template-columns: 200px minmax(0, 1fr) 220px; gap: 14px; align-items: center; padding-block: 4px; }
+.ubar-wrap { min-width: 0; }
+.ubar { height: 18px; border-radius: 0 4px 4px 0; min-width: 3px; }
+.ubar.stale { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--surface) 70%, transparent) 5px 8px); }
+.uval { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.uval b { font-weight: 700; }
+.uval small { color: var(--muted); display: block; font-size: 12px; }
+
+/* Compare */
+.cmp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cmp-controls label { font-size: 13px; font-weight: 600; color: var(--muted); display: inline-flex; gap: 8px; align-items: center; min-width: 0; }
+.cmp-controls select { max-width: 240px; }
+.cmp-controls .vs { font-family: var(--mono); color: var(--muted); }
+.cmp { display: grid; grid-template-columns: 160px minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.cmp > div { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.cmp > .k { background: var(--surface-2); font-family: var(--mono); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.cmp > .hd { font-family: var(--display); font-weight: 800; font-size: 17px; background: var(--surface-2); }
+.cmp b.up { color: var(--hot); }
+.cmp b.ok { color: var(--good); }
+
+/* Range, flags, PM lens */
+.rng { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); background: var(--ink-2); opacity: .5; }
+.rng::before, .rng::after { content: ""; position: absolute; top: -5px; width: 2px; height: 12px; background: var(--ink-2); }
+.rng::before { left: 0; } .rng::after { right: 0; }
+.flag { display: inline-block; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; background: var(--hot-soft); color: var(--hot); border-radius: 4px; padding: 1px 6px; vertical-align: middle; }
+.pmlens { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
+.pmlens dt { color: var(--muted); font-size: 13px; }
+.pmlens dd { margin: 0; }
+.nzmap-note { font-size: 12.5px; color: var(--muted); margin: 0; text-align: center; }
+
+/* Glossary */
+.gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 22px; margin: 0; }
+.gloss div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.gloss dt { font-weight: 700; font-size: 14.5px; }
+.gloss dd { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.term { all: unset; cursor: help; border-bottom: 1.5px dotted var(--muted); }
+.term:focus-visible { outline: 2px solid var(--accent); }
+.pop { position: fixed; z-index: 60; max-width: 300px; background: var(--ink); color: var(--surface); padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; box-shadow: var(--shadow); }
+.pop b { display: block; margin-bottom: 2px; }
+
+/* Method */
+.method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+.method p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.method b { color: var(--ink); }
+.srcs { columns: 2 320px; column-gap: 28px; margin: 0; padding-left: 18px; font-size: 13.5px; }
+.srcs li { margin-bottom: 4px; break-inside: avoid; }
+footer { padding-block: 10px 36px; color: var(--muted); font-size: 13px; }
+
+/* Tooltip */
+.tip { position: fixed; z-index: 70; pointer-events: none; background: var(--ink); color: var(--surface); padding: 8px 11px; border-radius: 9px; font-size: 13px; line-height: 1.4; max-width: 280px; box-shadow: var(--shadow); }
+.tip b { display: block; font-size: 13.5px; }
+.tip span { font-family: var(--mono); font-size: 12px; opacity: .9; }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%); background: var(--surface); z-index: 50; box-shadow: var(--shadow); display: grid; grid-template-rows: auto minmax(0, 1fr); border-left: 1px solid var(--line); }
+.dtop { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; border-bottom: 1px solid var(--line); }
+.dtop .spacer { flex: 1; }
+.btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.dbody { overflow-y: auto; padding: 20px 22px calc(28px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 20px; align-content: start; }
+.dhead { display: grid; gap: 8px; }
+.dhead h2 { font-size: 28px; }
+.dhead .meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: var(--muted); }
+.dhead p { margin: 0; color: var(--ink-2); }
+.dnums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.dnums div { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; display: grid; gap: 2px; }
+.dnums b { font-family: var(--display); font-weight: 800; font-size: 20px; line-height: 1.1; }
+.dnums b.up { color: var(--hot); }
+.dnums b.ok { color: var(--good); }
+.dnums span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.dsec { display: grid; gap: 10px; }
+.hist { display: grid; gap: 8px; }
+.hrow { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; align-items: start; }
+.hrow .when { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.hbar { display: flex; align-items: center; gap: 8px; }
+.hbar i { display: block; height: 12px; border-radius: 0 3px 3px 0; background: var(--ink-2); min-width: 3px; }
+.hbar i.nc { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.hbar b { font-variant-numeric: tabular-nums; font-size: 14px; }
+.hrow .lbl { font-size: 13px; color: var(--muted); display: block; line-height: 1.4; }
+.hrow a { font-size: 12px; }
+.facts { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--muted); font-size: 13px; }
+.facts dd { margin: 0; }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.tl li { display: grid; grid-template-columns: 90px 14px minmax(0, 1fr); gap: 10px; font-size: 14px; }
+.tl .tw { font-family: var(--mono); font-size: 12px; color: var(--muted); padding-top: 2px; text-align: right; }
+.tl .tm { position: relative; }
+.tl .tm::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+.tl li:first-child .tm::before { top: 8px; }
+.tl li:last-child .tm::before { bottom: calc(100% - 8px); }
+.tl .tm::after { content: ""; position: absolute; left: 2px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2.5px var(--accent); }
+.tl li.future .tm::after { box-shadow: inset 0 0 0 2px var(--muted); }
+.tl li.future .tt { color: var(--muted); }
+.tl .tt { padding-bottom: 12px; }
+.issue-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.itag { border: 0; background: var(--hot-soft); color: var(--ink); border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.itag:hover { box-shadow: inset 0 0 0 1.5px var(--hot); }
+.takeaway { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 0 10px 10px 0; font-size: 14.5px; margin: 0; }
+.dsrc { margin: 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 4px; }
+
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .map-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .map-grid .maplist { grid-column: 1 / -1; }
+  .news-grid, .dc-grid { grid-template-columns: minmax(0, 1fr); }
+  .lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .wrap { padding-inline: 16px; }
+  section.panel { padding: 16px; }
+  .kpi .v { font-size: 27px; }
+  .lessons, .method { grid-template-columns: minmax(0, 1fr); }
+  .map-grid { grid-template-columns: minmax(0, 1fr); }
+  .nz-box { max-width: 320px; justify-self: center; width: 100%; }
+  .urow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "b b"; gap: 4px 10px; }
+  .urow .dname { grid-area: n; } .urow .uval { grid-area: v; text-align: right; } .urow .ubar-wrap { grid-area: b; }
+  .cmp { grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr); }
+  .cmp > div { padding: 8px 10px; font-size: 13px; }
+  .dc-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .dc-list .h { display: none !important; }
+  .feed li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pmlens { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .pmlens dd { margin-bottom: 6px; }
+  .drow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "track track"; gap: 4px 12px; }
+  .drow .dname { grid-area: name; }
+  .drow .dval { grid-area: val; justify-items: end; text-align: right; max-width: 190px; }
+  .drow .dtrack { grid-area: track; }
+  .daxis { grid-template-columns: minmax(0, 1fr); }
+  .daxis .pad { display: none; }
+  .why button { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .dnums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scatter-box { display: none; }
+  .quads { display: grid; }
+  .table-box { display: none; }
+  .cards { display: grid; }
+  .phone-only { display: inline-block; }
+  .count { margin-left: 0; width: 100%; }
+  .tl li { grid-template-columns: 70px 14px minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0 0; }
+  .facts dd { margin-bottom: 8px; }
+}
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow" id="eyebrow">Australia and New Zealand grid build</div>
+    <h1>Transmission Megaproject Tracker</h1>
+    <p class="lede">Australia and New Zealand are rebuilding their grids, and data centres are adding to the rush. This tracker follows the biggest transmission projects: what they were first expected to cost, what they cost now, when they were meant to finish, and what pushed them off course.</p>
+    <p class="hint"><b>How to use it:</b> select any project name, dot, line or row to open its full history, milestones and sources. Dotted terms like <button type="button" class="term" data-term="AER">AER</button> explain themselves.</p>
+  </div>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview">Overview</a>
+    <a href="#news">What's new</a>
+    <a href="#cost">Cost</a>
+    <a href="#schedule">Schedule</a>
+    <a href="#scorecard">Scorecard</a>
+    <a href="#where">Map</a>
+    <a href="#register">Projects</a>
+    <a href="#compare">Compare</a>
+    <a href="#unit">Per km</a>
+    <a href="#datacentres">Data centres</a>
+    <a href="#why">Why</a>
+    <a href="#lessons">Lessons</a>
+    <a href="#glossary">Glossary</a>
+    <a href="#method">Method</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="panel" id="overview" aria-labelledby="h-overview">
+    <div class="panel-head">
+      <span class="kicker">Overview</span>
+      <h2 id="h-overview">The numbers moved a long way</h2>
+    </div>
+    <p class="headline" id="headline"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="phasebar">
+      <div class="kicker" id="phaseTitle">Where the projects are now</div>
+      <div class="bar" id="phasebar" role="img" aria-label="Projects by phase"></div>
+      <div class="legend" id="phaselegend"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="news" aria-labelledby="h-news">
+    <div class="panel-head">
+      <span class="kicker">What's new</span>
+      <h2 id="h-news">What changed recently, and what's next</h2>
+    </div>
+    <div class="news-grid">
+      <div style="display:grid;gap:8px;min-width:0">
+        <ul class="feed" id="feed"></ul>
+        <button type="button" class="btn more-btn" id="feedMore">Show all updates</button>
+      </div>
+      <aside class="upcoming"><h3>Coming up</h3><ol id="upcoming"></ol></aside>
+    </div>
+  </section>
+
+  <section class="panel" id="cost" aria-labelledby="h-cost">
+    <div class="panel-head">
+      <span class="kicker">Cost</span>
+      <div class="row">
+        <h2 id="h-cost">First estimate to latest estimate</h2>
+        <div class="controls">
+          <span class="ctl-label">Sort</span>
+          <div class="seg-ctl" id="costSort">
+            <button type="button" data-v="growth" aria-pressed="true">Biggest increase</button>
+            <button type="button" data-v="latest" aria-pressed="false">Latest cost</button>
+          </div>
+          <span class="ctl-label">Scale</span>
+          <div class="seg-ctl" id="costScale">
+            <button type="button" data-v="log" aria-pressed="true">Growth</button>
+            <button type="button" data-v="linear" aria-pressed="false">Dollars</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub" id="costSub"></p>
+    </div>
+    <div class="dchart" id="costChart"></div>
+    <div class="chart-foot">
+      <div class="key"><span><i class="k-base"></i>First estimate</span><span><i class="k-mid"></i>Estimates in between</span><span><i class="k-latest"></i>Latest estimate</span><span><i class="k-seg"></i>Increase</span><span><i class="k-rng"></i>Published range</span></div>
+      <p class="note" id="costNote"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="schedule" aria-labelledby="h-schedule">
+    <div class="panel-head">
+      <span class="kicker">Schedule</span>
+      <div class="row">
+        <h2 id="h-schedule">First target to current forecast</h2>
+        <div class="controls">
+          <span class="ctl-label">Sort</span>
+          <div class="seg-ctl" id="schedSort">
+            <button type="button" data-v="slip" aria-pressed="true">Biggest slip</button>
+            <button type="button" data-v="finish" aria-pressed="false">Finish date</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub">Each row runs from the first completion target on record to today's forecast. Two projects finished on time.</p>
+    </div>
+    <div class="dchart" id="schedChart"></div>
+    <div class="chart-foot">
+      <div class="key"><span><i class="k-base"></i>First target</span><span><i class="k-latest"></i>Current forecast</span><span><i class="k-seg"></i>Slip</span><span><i class="k-ok"></i>Finished on time</span><span><i class="k-now"></i>Today</span></div>
+      <p class="note" id="schedNote"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="scorecard" aria-labelledby="h-score">
+    <div class="panel-head">
+      <span class="kicker">Scorecard</span>
+      <h2 id="h-score">Cost growth against delay</h2>
+      <p class="sub">Every project with both a cost and a date history. Up means dearer, right means later. The green box is within a year of its first target and within 50% of its first estimate; the orange box is later and dearer than both.</p>
+    </div>
+    <div class="scatter-box"><div class="scatter" id="scatter"></div></div>
+    <div class="quads" id="quads"></div>
+  </section>
+
+  <section class="panel" id="where" aria-labelledby="h-map">
+    <div class="panel-head">
+      <span class="kicker">Map</span>
+      <h2 id="h-map">Where the projects run</h2>
+      <p class="sub">Routes are drawn between their main substations, so they show roughly where each line goes, not its exact path. New Zealand projects are shown in NZ dollars.</p>
+    </div>
+    <div class="map-grid">
+      <div class="map-box"><svg class="map" id="map" role="img" aria-label="Map of eastern Australia showing project routes"></svg></div>
+      <div class="nz-box"><svg class="map" id="mapNZ" role="img" aria-label="Map of New Zealand showing project routes"></svg><p class="nzmap-note">New Zealand</p></div>
+      <div class="maplist">
+        <div class="linekey">
+          <span><svg width="34" height="8" aria-hidden="true"><line x1="3" y1="4" x2="31" y2="4" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>Being built or done</span>
+          <span><svg width="34" height="8" aria-hidden="true"><line x1="3" y1="4" x2="31" y2="4" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 7"/></svg>Not yet under construction</span>
+        </div>
+        <div id="maplist" class="maplist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="register" aria-labelledby="h-reg">
+    <div class="panel-head">
+      <span class="kicker">Projects</span>
+      <h2 id="h-reg">Project register</h2>
+    </div>
+    <div class="filters">
+      <label class="search" for="q"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search projects, owners, builders" autocomplete="off"></label>
+      <div class="chips" id="stateChips" role="group" aria-label="Filter by state"></div>
+      <select id="phaseSel" aria-label="Filter by phase"></select>
+      <select id="sortSel" class="phone-only" aria-label="Sort projects">
+        <option value="latest">Sort: latest cost</option>
+        <option value="growth">Sort: biggest change</option>
+        <option value="slip">Sort: biggest slip</option>
+        <option value="finish">Sort: finish date</option>
+        <option value="name">Sort: name</option>
+      </select>
+      <span id="activeIssue"></span>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-sort="name">Project</button></th>
+            <th><button type="button" data-sort="phase">Phase</button></th>
+            <th>State</th>
+            <th class="num"><button type="button" data-sort="latest">Latest cost</button></th>
+            <th class="num"><button type="button" data-sort="growth">Change</button></th>
+            <th><button type="button" data-sort="finish">Forecast</button></th>
+            <th class="num"><button type="button" data-sort="slip">Slip</button></th>
+            <th class="num"><button type="button" data-sort="length">Length</button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" id="compare" aria-labelledby="h-cmp">
+    <div class="panel-head">
+      <span class="kicker">Compare</span>
+      <h2 id="h-cmp">Put two projects side by side</h2>
+      <p class="sub">It starts on the two halves of EnergyConnect: the same interconnector, two owners, two very different outcomes.</p>
+    </div>
+    <div class="cmp-controls">
+      <label for="cmpA">Project <select id="cmpA"></select></label>
+      <span class="vs">vs</span>
+      <label for="cmpB">Project <select id="cmpB"></select></label>
+      <button type="button" class="btn" id="cmpSwap">Swap</button>
+    </div>
+    <div class="cmp" id="cmpTable"></div>
+  </section>
+
+  <section class="panel" id="unit" aria-labelledby="h-unit">
+    <div class="panel-head">
+      <span class="kicker">Per km and per MW</span>
+      <div class="row">
+        <h2 id="h-unit">What each project costs for its size</h2>
+        <div class="controls">
+          <span class="ctl-label">Measure</span>
+          <div class="seg-ctl" id="unitMode">
+            <button type="button" data-v="km" aria-pressed="true">Per km</button>
+            <button type="button" data-v="mw" aria-pressed="false">Per MW</button>
+          </div>
+        </div>
+      </div>
+      <p class="sub" id="unitSub"></p>
+    </div>
+    <div class="unit" id="unitChart"></div>
+    <p class="note" id="unitNote"></p>
+  </section>
+
+  <section class="panel" id="datacentres" aria-labelledby="h-dc">
+    <div class="panel-head">
+      <span class="kicker">Data centres</span>
+      <h2 id="h-dc">Why data centres make the grid build more urgent</h2>
+      <p class="sub">Data centres can be built in 2 to 3 years. The power lines and generation to supply them take longer. That gap is what these grid projects have to close.</p>
+    </div>
+    <div class="dc-grid" id="dcGrid"></div>
+    <h3>New Zealand data centres being built or planned</h3>
+    <div class="dc-list" id="dcList"></div>
+  </section>
+
+  <section class="panel" id="why" aria-labelledby="h-why">
+    <div class="panel-head">
+      <span class="kicker">Why</span>
+      <h2 id="h-why">What pushed projects off course</h2>
+      <p class="sub">How many projects each cause was reported on, from the owners and the press. Select a cause to see those projects in the register.</p>
+    </div>
+    <div class="why" id="whyChart"></div>
+  </section>
+
+  <section class="panel" id="lessons" aria-labelledby="h-lessons">
+    <div class="panel-head">
+      <span class="kicker">Lessons</span>
+      <h2 id="h-lessons">What a project manager can take from this</h2>
+      <p class="ours">Our reading of the data above. Select a project to check the evidence.</p>
+    </div>
+    <div class="lessons" id="lessonGrid"></div>
+  </section>
+
+  <section class="panel" id="glossary" aria-labelledby="h-gloss">
+    <div class="panel-head">
+      <div class="row">
+        <div><span class="kicker">Glossary</span><h2 id="h-gloss">Terms you'll hear</h2></div>
+        <label class="search" for="gq"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="gq" type="search" placeholder="Find a term" autocomplete="off"></label>
+      </div>
+    </div>
+    <dl class="gloss" id="glossList"></dl>
+  </section>
+
+  <section class="panel" id="method" aria-labelledby="h-method">
+    <div class="panel-head">
+      <span class="kicker">Method</span>
+      <h2 id="h-method">How the numbers are worked out</h2>
+    </div>
+    <div class="method">
+      <p><b>First estimate</b> is the earliest published figure from <button type="button" class="term" data-term="AEMO">AEMO</button>, the regulator or the owner for broadly the same scope. Earlier figures for a different design are listed in each project's history but not used for the change.</p>
+      <p><b>Latest estimate</b> is the most recent published figure. Most figures are in the dollars of the year they were published, so the change includes inflation as well as scope growth and overruns. EnergyConnect NSW uses Transgrid's like for like comparison in 2023 dollars.</p>
+      <p><b>Dates</b> given only as a year are placed at mid year, "late" at November and "early" at March. Slips are rounded to the nearest half year. Today is marked at the start of October 2026.</p>
+      <p><b>Currency:</b> Australian projects are in Australian dollars and New Zealand projects in NZ dollars, shown as NZ$. They are not converted, so totals only add up Australian projects.</p>
+      <p><b>Ranges</b> show the spread published with an estimate, such as AEMO's plus or minus 50%. A flag marks a figure that is known to be out of date.</p>
+      <p><b>Per km and per MW</b> divide the latest estimate by route length or by the capacity the project adds or carries. Scope differs a lot between projects, so treat these as rough comparisons.</p>
+      <p><b>Causes</b> are counted only where an owner, regulator or news report named them. A project with no causes listed may still have had problems that were not published.</p>
+    </div>
+    <h3>All sources</h3>
+    <ul class="srcs" id="allSources"></ul>
+  </section>
+</main>
+
+<footer><div class="wrap" id="footerText">Compiled from public sources. Figures are estimates and change often; check the linked sources before relying on a number.</div></footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden>
+  <div class="dtop">
+    <button type="button" class="btn" id="dPrev">Previous</button>
+    <button type="button" class="btn" id="dNext">Next</button>
+    <span class="spacer"></span>
+    <button type="button" class="btn" id="dClose">Close</button>
+  </div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+<div class="tip" id="tip" hidden></div>
+<div class="pop" id="pop" hidden></div>
+
+<script>
+const DATA = {"meta":{"title":"Transmission Megaproject Tracker","data_as_of":"7 October 2026","currency_note":"Australian dollars. Most figures are nominal at the time they were published, so changes include inflation as well as scope and overruns.","phases":["Planning","Approvals","Early works","Construction","Energising","Complete"]},"issues":{"inflation":{"label":"Inflation and material costs","blurb":"Steel, conductor, civil works and equipment prices rose sharply after 2021."},"supply":{"label":"Supply chain","blurb":"Long lead items such as transformers, reactors, cable and synchronous condensers took longer and cost more."},"labour":{"label":"Labour shortages","blurb":"Too few skilled crews for the number of projects running at once."},"contractor":{"label":"Contractor failure","blurb":"A delivery partner collapsed or walked away mid build."},"community":{"label":"Landholder and community opposition","blurb":"Easement negotiations, route objections and calls to underground lines."},"approvals":{"label":"Approvals and assessments","blurb":"Environmental, cultural and planning assessments took longer than planned."},"scope":{"label":"Scope change","blurb":"The project grew, shrank or was restaged after the first estimate."},"political":{"label":"Political risk","blurb":"A change of government, election pledge or state review put the project in question."},"weather":{"label":"Weather","blurb":"Flooding and wet weather stopped work on site."}},"projects":[{"id":"energyconnect","name":"EnergyConnect (NSW section)","short":"EnergyConnect NSW","owner":"Transgrid","builders":"Elecnor Australia, on a new fixed price contract after its construction partner Clough became insolvent","states":["NSW"],"type":"Interconnector","phase":"Energising","summary":"The NSW half of the 900 km interconnector linking NSW, South Australia and Victoria. Construction finished and the line was energised in June 2026, with AEMO testing due later in 2026.","route_text":"SA border to Buronga, Dinawan and Wagga Wagga","length_km":700,"voltage":"330 kV, with the Dinawan to Wagga Wagga section built for 500 kV","capacity":"800 MW of transfer between SA and NSW","cost":{"baseline":2.1,"latest":3.6,"baseline_label":"Original forecast, restated by Transgrid in 2023 dollars","latest_label":"Revised net project cost, 2023 dollars (Transgrid)","history":[{"when":"2019","value":1.53,"label":"Regulatory test estimate for the whole project, NSW and SA together","comparable":false,"src":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/"},{"when":"2021","value":1.82,"label":"AER approved cost for the NSW section, in 2021 dollars","src":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/","comparable":false},{"when":"2023","value":2.1,"label":"Original forecast restated in 2023 dollars","src":"https://www.transgrid.com.au/media-publications/news-articles/energyconnect-update/"},{"when":"2025","value":3.6,"label":"Revised net project cost (2023 dollars)","src":"https://www.transgrid.com.au/media-publications/news-articles/energyconnect-update/"}]},"schedule":{"baseline":2023.5,"baseline_label":"Mid 2023","latest":2026.9,"latest_label":"Late 2026","history":[{"when":"2019","target":"2022 to 2024","label":"Original target range","src":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/"},{"when":"2020","target":"Mid 2023","label":"Revised target","src":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/"},{"when":"2026","target":"Late 2026","label":"Energised June 2026; AEMO inter network testing later in 2026","src":"https://www.energymagazine.com.au/construction-complete-on-australias-largest-transmission-project/"}]},"milestones":[{"when":"Dec 2022","text":"Clough, Elecnor's construction partner, becomes insolvent"},{"when":"Early 2025","text":"Stage 1 energised with 150 MW of transfer capacity"},{"when":"Jan 2026","text":"Final steel tower erected at Bundure, completing the 700 km line"},{"when":"Jun 2026","text":"Construction complete; NSW section energised"},{"when":"Sep 2026","text":"AER preliminary position rejects Transgrid's bid to recover the overrun in the current regulatory period"},{"when":"Late 2026","text":"AEMO inter network testing"}],"issues":["contractor","supply","labour","inflation","weather"],"lesson":"A delivery partner failing mid build is one of the most expensive risks on a megaproject. Transgrid had to renegotiate a fixed price deal with Elecnor, and the regulator's preliminary view is that consumers should not carry the overrun. The owner can end up wearing the risk.","route":[[[141.0,-33.95],[142.18,-34.17],[145.98,-34.98],[147.37,-35.12]]],"sources":[{"title":"Transgrid: EnergyConnect update","url":"https://www.transgrid.com.au/media-publications/news-articles/energyconnect-update/"},{"title":"Transgrid: EnergyConnect powers up (June 2026)","url":"https://www.transgrid.com.au/media-publications/news-articles/energyconnect-powers-up-as-clean-energy-transition-forges-ahead/"},{"title":"RenewEconomy: price of EnergyConnect doubles (Feb 2025)","url":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/"},{"title":"RenewEconomy: energised after delays and cost overruns (June 2026)","url":"https://reneweconomy.com.au/not-easy-australias-biggest-transmission-project-energised-after-delays-and-cost-overruns/"},{"title":"Energy Magazine: construction complete (June 2026)","url":"https://www.energymagazine.com.au/construction-complete-on-australias-largest-transmission-project/"},{"title":"Energy Magazine: when will EnergyConnect be fully energised","url":"https://www.energymagazine.com.au/when-will-energyconnect-be-fully-energised-in-the-nem/"},{"title":"EcoGeneration: final tower rises (Jan 2026)","url":"https://www.ecogeneration.com.au/transgrid-final-tower-rises-to-power-nsw-vic-and-sa/"},{"title":"ABC: regulator rejects Transgrid's bailout bid (Sep 2026)","url":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"},{"title":"Beca: role on Project EnergyConnect","url":"https://www.beca.com/what-we-do/projects/power-and-energy/project-energyconnect-pec"}],"country":"AU","capacity_mw":800,"pm":{"contract":"Owner led construction contract with Elecnor, renegotiated to a fixed price after Clough's insolvency. Beca supported Transgrid with design reviews and ran the main construction tender","regulation":"Regulated: AER approves costs for recovery through power bills","risk":"Transgrid. The AER's preliminary view is that the overrun should not be recovered in the current period"}},{"id":"energyconnectsa","name":"EnergyConnect (SA section)","short":"EnergyConnect SA","owner":"ElectraNet","builders":"Downer (transmission lines); Consolidated Power Projects (substations)","states":["SA"],"type":"Interconnector","phase":"Complete","summary":"ElectraNet's section from Robertstown to the NSW border. Finished in December 2023, on time and on budget, then waited for the NSW side to catch up.","route_text":"Robertstown to the NSW border","length_km":200,"voltage":"330 kV, with a 275 kV link to Robertstown","capacity":"Part of the 800 MW interconnector","cost":{"baseline":0.457,"latest":0.457,"baseline_label":"AER approved cost (2021)","latest_label":"Delivered on budget","history":[{"when":"2021","value":0.457,"label":"AER approved cost for the SA section","src":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"},{"when":"2023","value":0.457,"label":"Completed on budget","src":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"}]},"schedule":{"baseline":2023.95,"baseline_label":"Dec 2023","latest":2023.95,"latest_label":"Dec 2023, on time","history":[{"when":"2023","target":"December 2023","label":"Completed on time","src":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"}]},"milestones":[{"when":"Dec 2023","text":"SA section complete, on time and on budget"},{"when":"Apr 2025","text":"Stage 1 (Robertstown to Buronga plus the spur into Victoria) in operation"}],"issues":[],"lesson":"A useful benchmark: the same interconnector, a shorter and simpler section, a different owner and different contractors, and it landed on time and on budget. But an interconnector only delivers its full value when both halves are done, and the full link waited more than two years for NSW.","route":[[[139.08,-34.0],[140.0,-33.9],[141.0,-33.95]]],"sources":[{"title":"ABC: regulator rejects Transgrid's bailout bid (Sep 2026)","url":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"},{"title":"Wikipedia: Project EnergyConnect","url":"https://en.wikipedia.org/wiki/Project_EnergyConnect"},{"title":"RenewEconomy: price of EnergyConnect doubles (Feb 2025)","url":"https://reneweconomy.com.au/deja-vu-on-transmission-project-cost-blowouts-as-price-of-energyconnect-doubles/"}],"country":"AU","pm":{"contract":"Separate contracts for lines (Downer) and substations (Consolidated Power Projects)","regulation":"Regulated: AER approved $457m","risk":"ElectraNet, delivered on budget"}},{"id":"humelink","name":"HumeLink","short":"HumeLink","owner":"Transgrid","builders":"UGL and CPB Contractors (West); Acciona and GenusPlus (East); Hitachi Energy (high voltage equipment)","states":["NSW"],"type":"Backbone","phase":"Construction","summary":"365 km of new 500 kV line between Wagga Wagga, Bannaby and Maragle, including the grid connection for Snowy 2.0. Towers are going up on both halves and wire stringing started in mid 2026.","route_text":"Wagga Wagga to Maragle (Snowy 2.0) and Bannaby","length_km":365,"voltage":"500 kV double circuit","capacity":"About 2,200 MW (AEMO, 2024)","cost":{"baseline":3.27,"latest":4.88,"baseline_label":"Transgrid estimate (2021)","latest_label":"Transgrid estimate (2024)","history":[{"when":"2020","value":1.35,"label":"Draft regulatory report, for a design with two single circuit lines","comparable":false,"src":"https://reneweconomy.com.au/is-humelink-worthwhile-the-5-billion-dilemma-facing-the-energy-regulator/"},{"when":"2021","value":3.27,"label":"Transgrid estimate","src":"https://www.transgrid.com.au/projects-innovation/humelink/project-update/"},{"when":"Aug 2024","value":4.57,"label":"AER approved: $0.61bn early works plus $3.96bn Stage 2 (Transgrid asked for $4.28bn for Stage 2)","src":"https://www.pv-magazine-australia.com/2024/08/05/regulator-approves-reduced-budget-for-humelink-transmission-project/"},{"when":"2024","value":4.88,"label":"Transgrid estimate","src":"https://www.transgrid.com.au/projects-innovation/humelink/project-update/"}]},"schedule":{"baseline":2026.5,"baseline_label":"2026","latest":2027.5,"latest_label":"2027","history":[{"when":"2023","target":"2026","label":"Delivery date in Transgrid's 2023 planning report","src":"https://www.transgrid.com.au/media/zfcmn02k/tapr_2023_v9_final.pdf"},{"when":"Dec 2024","target":"2027","label":"Expected completion at federal approval","src":"https://www.abc.net.au/news/2024-12-18/snowy-hydro-missing-link-approved/104743714"}]},"milestones":[{"when":"Aug 2024","text":"AER approves $3.96bn for Stage 2, $314m less than Transgrid asked for"},{"when":"Nov 2024","text":"NSW planning approval"},{"when":"Dec 2024","text":"Commonwealth environmental approval"},{"when":"Oct 2025","text":"First HumeLink West tower erected at Gregadoo"},{"when":"Mar 2026","text":"First HumeLink East towers erected near Adjungbilly"},{"when":"Jul 2026","text":"Aerial stringing starts on HumeLink West, using drones and helicopters"},{"when":"Sep 2026","text":"Hitachi Energy delivers six 500 kV shunt reactors"}],"issues":["inflation","supply","community"],"lesson":"The regulator cut $314m from Transgrid's Stage 2 request, saying parts were overstated, including contingency. Contingency has to be justified line by line. HumeLink is also tied to Snowy 2.0, which has slipped to 2028, so the line and the asset it connects need to be managed as one programme.","route":[[[147.37,-35.12],[148.15,-35.42],[148.12,-35.92]],[[148.15,-35.42],[149.97,-34.43]]],"sources":[{"title":"Transgrid: HumeLink project update","url":"https://www.transgrid.com.au/projects-innovation/humelink/project-update/"},{"title":"pv magazine: regulator approves reduced budget (Aug 2024)","url":"https://www.pv-magazine-australia.com/2024/08/05/regulator-approves-reduced-budget-for-humelink-transmission-project/"},{"title":"ABC: HumeLink approved (Dec 2024)","url":"https://www.abc.net.au/news/2024-12-18/snowy-hydro-missing-link-approved/104743714"},{"title":"Transgrid: 2023 Transmission Annual Planning Report","url":"https://www.transgrid.com.au/media/zfcmn02k/tapr_2023_v9_final.pdf"},{"title":"Transgrid: HumeLink construction partners","url":"https://www.transgrid.com.au/media-publications/news-articles/transgrid-announces-construction-partners-for-nation-critical-humelink-project/"},{"title":"Transgrid: HumeLink West","url":"https://www.transgrid.com.au/projects-innovation/humelink/humelink-west/"},{"title":"Acciona: first towers rise on HumeLink East (Mar 2026)","url":"https://www.acciona.com.au/updates/news/first-towers-rise-on-hume-link-east-in-regional-new-south-wales"},{"title":"pv magazine: stringing begins (Jul 2026)","url":"https://www.pv-magazine-australia.com/2026/07/02/humelink-west-stringing-of-transmission-tower-conductors-begins/"},{"title":"Utility Magazine: Hitachi delivers reactors (Sep 2026)","url":"https://utilitymagazine.com.au/hitachi-energy-delivers-giant-humelink-reactors"},{"title":"RenewEconomy: the $5 billion dilemma (Jul 2024)","url":"https://reneweconomy.com.au/is-humelink-worthwhile-the-5-billion-dilemma-facing-the-energy-regulator/"}],"country":"AU","capacity_mw":2200,"pm":{"contract":"Two design and construct packages: HumeLink West (UGL and CPB) and HumeLink East (Acciona and GenusPlus)","regulation":"Regulated contingent project: AER approved $0.61bn early works and $3.96bn Stage 2","risk":"Transgrid above the AER allowance; contractors within their packages"}},{"id":"vniwest","name":"VNI West","short":"VNI West","owner":"Transgrid (NSW) and Transmission Company Victoria (VIC)","builders":"Main works not yet awarded","states":["VIC","NSW"],"type":"Interconnector","phase":"Approvals","summary":"A new 500 kV interconnector from western Victoria to Dinawan in NSW. Delayed two years, cost roughly doubled, and in August 2026 the Victorian Coalition pledged to scrap it if elected in November.","route_text":"Bulgana (VIC) via Kerang to Dinawan (NSW)","length_km":null,"length_note":"About 240 km in NSW, plus the Victorian section","voltage":"500 kV","capacity":null,"cost":{"baseline":3.25,"latest":7.6,"baseline_label":"Cost at the preferred route decision (May 2023)","latest_label":"Central estimate (2025); upper estimate $11.4bn","history":[{"when":"May 2023","value":3.25,"label":"Cost when Victoria approved the preferred route","src":"https://www.pv-magazine-australia.com/2023/05/29/minister-provides-stamp-of-approval-for-vni-west-powerline-plan/"},{"when":"2023","value":3.9,"label":"Estimate later cited as the original costing","src":"https://reneweconomy.com.au/cost-to-build-first-renewable-energy-zone-in-nsw-blows-out-to-5-5-billion/"},{"when":"Jul 2025","value":3.7,"label":"NSW section only (Transgrid)","comparable":false,"src":"https://www.transgrid.com.au/media-publications/news-articles/staged-delivery-for-nsw-section-of-vni-west-to-optimise-consumer-benefits/"},{"when":"Aug 2025","value":7.6,"label":"Central estimate for the whole project; upper estimate $11.4bn","src":"https://www.abc.net.au/news/2025-08-01/transmission-line-vni-west-cost-blow-out-victoria-farmers-fight/105599880"},{"when":"Aug 2025","value":11.4,"label":"Upper estimate for the whole project","comparable":false,"src":"https://www.abc.net.au/news/2025-08-01/transmission-line-vni-west-cost-blow-out-victoria-farmers-fight/105599880"}],"range":[5.3,11.4],"range_note":"Up to 30% lower or 50% higher than the central $7.6bn"},"schedule":{"baseline":2028.9,"baseline_label":"2028","latest":2030.9,"latest_label":"Late 2030","history":[{"when":"2023","target":"2028","label":"Original completion target","src":"https://wattclarity.com.au/articles/2025/07/vni-west-given-an-official-two-year-delay-with-expected-completion-date-pushed-back-to-late-2030/"},{"when":"Jun 2025","target":"Late 2030","label":"Two year delay announced by Transmission Company Victoria","src":"https://wattclarity.com.au/articles/2025/07/vni-west-given-an-official-two-year-delay-with-expected-completion-date-pushed-back-to-late-2030/"},{"when":"Jul 2025","target":"Early 2029 (NSW stage 1)","label":"Transgrid stages the NSW section: Dinawan first, then on to the border","src":"https://www.transgrid.com.au/media-publications/news-articles/staged-delivery-for-nsw-section-of-vni-west-to-optimise-consumer-benefits/"}]},"milestones":[{"when":"May 2023","text":"Victoria approves the preferred route"},{"when":"May 2024","text":"AER determination on Stage 1 early works for the NSW section"},{"when":"Jun 2025","text":"Completion pushed back two years to late 2030 for assessments and landholder negotiations"},{"when":"Jul 2025","text":"Transgrid stages the NSW section and updates its cost to $3.7bn"},{"when":"Aug 2025","text":"Whole project estimate rises to $7.6bn, with an upper estimate of $11.4bn"},{"when":"Aug 2026","text":"Victorian Coalition pledges to scrap the project if it wins the November 2026 election; the government calls the pledge reckless"},{"when":"Nov 2026","text":"Victorian state election decides whether the scrap pledge comes into play"}],"issues":["inflation","community","approvals","political"],"lesson":"Landholder engagement sits on the critical path. The two year delay was explained as time for environmental, geotechnical and cultural assessments and for easement negotiations. Staging the NSW section also shows a way to get value earlier from part of a delayed project.","route":[[[142.95,-37.08],[143.92,-35.73],[144.5,-35.55],[145.98,-34.98]]],"sources":[{"title":"pv magazine: Victoria approves preferred route (May 2023)","url":"https://www.pv-magazine-australia.com/2023/05/29/minister-provides-stamp-of-approval-for-vni-west-powerline-plan/"},{"title":"WattClarity: VNI West given a two year delay (Jul 2025)","url":"https://wattclarity.com.au/articles/2025/07/vni-west-given-an-official-two-year-delay-with-expected-completion-date-pushed-back-to-late-2030/"},{"title":"Transgrid: staged delivery for the NSW section (Jul 2025)","url":"https://www.transgrid.com.au/media-publications/news-articles/staged-delivery-for-nsw-section-of-vni-west-to-optimise-consumer-benefits/"},{"title":"ABC: VNI West costs double (Aug 2025)","url":"https://www.abc.net.au/news/2025-08-01/transmission-line-vni-west-cost-blow-out-victoria-farmers-fight/105599880"},{"title":"ABC: Coalition promises to scrap VNI West (Aug 2026)","url":"https://www.abc.net.au/news/2026-08-19/victorian-coalition-promises-to-scrap-vni-west-transmission-line/107053638"},{"title":"AER: VNI West Stage 1 early works determination (May 2024)","url":"https://www.aer.gov.au/system/files/2024-05/AER%20-%20Determination%20-%20Transgrid%20VNI%20West%20Stage%201%20Early%20Works%20Contingent%20Project%20-%20May%202024.pdf"}],"country":"AU","pm":{"contract":"NSW section by Transgrid; Victorian section procured by Transmission Company Victoria. Main works not yet awarded","regulation":"Regulated: early works approved by the AER in May 2024","risk":"Not yet locked in by contract; political risk sits with governments"}},{"id":"cworez","name":"Central West Orana REZ transmission","short":"Central West Orana REZ","owner":"EnergyCo (NSW Government), with ACEREZ as network operator","builders":"ACEREZ: Acciona, Cobra and Endeavour Energy, contracted to design, build, finance and operate the network for 35 years","states":["NSW"],"type":"Renewable energy zone","phase":"Construction","summary":"The network for NSW's first renewable energy zone, in the Central West Orana region around Dubbo: up to 4.5 GW of new capacity. Construction started in June 2025, with energisation from 2028.","route_text":"Wollar to the Merotherie and Elong Elong energy hubs","length_km":240,"length_note":"90 km of 500 kV plus 150 km of 330 kV","voltage":"500 kV and 330 kV","capacity":"Up to 4.5 GW of new network capacity","cost":{"baseline":0.65,"latest":5.5,"baseline_label":"Early estimate (2021)","latest_label":"Current estimate (Aug 2025)","history":[{"when":"2021","value":0.65,"label":"Early estimate","src":"https://reneweconomy.com.au/cost-to-build-first-renewable-energy-zone-in-nsw-blows-out-to-5-5-billion/"},{"when":"Aug 2025","value":5.5,"label":"Current estimate, driven by the soaring price of civil construction","src":"https://reneweconomy.com.au/cost-to-build-first-renewable-energy-zone-in-nsw-blows-out-to-5-5-billion/"}]},"schedule":{"baseline":2028.0,"baseline_label":"2027 to 2028","latest":2028.5,"latest_label":"2028","history":[{"when":"Feb 2021","target":"Shovel ready by 2022","label":"Early plan for a pilot REZ of up to 3,000 MW","src":"https://www.energyco.nsw.gov.au/sites/default/files/2025-06/central-west-orana-rez-regional-reference-group-presentation-february-2021.pdf"},{"when":"Dec 2023","target":"2027 to 2028","label":"Construction from early 2025, network operational 2027/28","src":"https://www.energyco.nsw.gov.au/sites/default/files/2025-06/cwo-rez-project-update-dec-2023.pdf"},{"when":"2025","target":"2028","label":"Construction started June 2025; completion and energisation in 2028","src":"https://www.energyco.nsw.gov.au/our-projects/central-west-orana-renewable-energy-zone/transmission-project"}]},"milestones":[{"when":"Feb 2021","text":"Early plan: pilot zone of up to 3,000 MW, shovel ready by 2022"},{"when":"Apr 2025","text":"Contract and financial close with ACEREZ"},{"when":"Jun 2025","text":"Construction starts, about three years later than the 2021 plan implied"},{"when":"2028","text":"Completion, then energisation"}],"issues":["inflation","scope"],"lesson":"The first number was a concept estimate for a much smaller scheme. Budgets announced before the route, scope and market prices are known tend to move furthest. The public private partnership model also moves financing and operating risk to the consortium for 35 years.","route":[[[149.95,-32.35],[149.6,-32.1],[149.03,-32.14]]],"sources":[{"title":"RenewEconomy: cost blows out to $5.5 billion (Aug 2025)","url":"https://reneweconomy.com.au/cost-to-build-first-renewable-energy-zone-in-nsw-blows-out-to-5-5-billion/"},{"title":"EnergyCo: Central West Orana REZ transmission project","url":"https://www.energyco.nsw.gov.au/our-projects/central-west-orana-renewable-energy-zone/transmission-project"},{"title":"ACEREZ: the project","url":"https://www.acerez.com.au/the-project"},{"title":"EnergyCo: project update (Dec 2023)","url":"https://www.energyco.nsw.gov.au/sites/default/files/2025-06/cwo-rez-project-update-dec-2023.pdf"},{"title":"EnergyCo: reference group presentation (Feb 2021)","url":"https://www.energyco.nsw.gov.au/sites/default/files/2025-06/central-west-orana-rez-regional-reference-group-presentation-february-2021.pdf"},{"title":"pv magazine: mid 2025 start date set (Apr 2025)","url":"https://www.pv-magazine-australia.com/2025/04/04/mid-2025-start-date-set-for-central-west-orana-rez-transmission-project/"}],"country":"AU","capacity_mw":4500,"pm":{"contract":"Public private partnership: ACEREZ designs, builds, finances and operates the network for 35 years","regulation":"AER revenue determination for the network operator","risk":"Largely with the ACEREZ consortium once contracts closed"}},{"id":"hunter","name":"Hunter Transmission Project","short":"Hunter Transmission","owner":"EnergyCo (NSW Government), with Transgrid as preferred network operator","builders":"Transgrid (preferred network operator since January 2025)","states":["NSW"],"type":"Backbone","phase":"Early works","summary":"110 km of 500 kV line from Bayswater to Olney, strengthening supply into Sydney, Newcastle and Wollongong. Planning approval came in July 2026, with construction from late 2026.","route_text":"Bayswater (Upper Hunter) to Olney (Lower Hunter)","length_km":110,"voltage":"500 kV","capacity":"Up to 5 GW of extra transfer capacity","cost":{"baseline":0.9,"latest":1.1,"baseline_label":"AEMO estimate, plus or minus 50% (June 2022)","latest_label":"AEMO estimate, plus or minus 50% (June 2024)","history":[{"when":"Jun 2022","value":0.9,"label":"AEMO estimate for the northern option, plus or minus 50%","src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Jun 2024","value":1.1,"label":"AEMO estimate, plus or minus 50%. No owner estimate published since","src":"https://infrastructurepipeline.org/project/sydney-ring"}],"range":[0.55,1.65],"range_note":"AEMO range, plus or minus 50%"},"schedule":{"baseline":2028.5,"baseline_label":"2028","latest":2029.9,"latest_label":"Late 2029","history":[{"when":"Jun 2023","target":"2028","label":"Transgrid","src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Dec 2023","target":"December 2027","label":"AEMO","src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Jun 2024","target":"December 2028","label":"AEMO","src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Jul 2026","target":"Late 2029","label":"EnergyCo, at planning approval","src":"https://www.energyco.nsw.gov.au/news/hunter-transmission-project-conditions-of-approval"}]},"milestones":[{"when":"Jul 2022","text":"Declared critical state significant infrastructure"},{"when":"Jan 2025","text":"Transgrid named preferred network operator"},{"when":"Jul 2026","text":"NSW planning approval, with the route refined to reduce impacts on private land"},{"when":"Late 2026","text":"Construction start, subject to Commonwealth approval"},{"when":"Late 2029","text":"Target completion"}],"issues":["approvals","community"],"lesson":"Four different target dates in three years from three organisations. When the planner, the market operator and the builder each publish their own dates, stakeholders lose track of which one is real. Keeping one baseline and reporting changes against it is basic project control.","route":[[[150.95,-32.39],[151.2,-33.05]]],"sources":[{"title":"Transgrid: Hunter Transmission Project","url":"https://www.transgrid.com.au/projects-innovation/hunter-transmission-project/"},{"title":"Transgrid: agreement with EnergyCo (Jan 2025)","url":"https://www.transgrid.com.au/media-publications/news-articles/transgrid-and-energyco-sign-agreement-for-hunter-transmission-project/"},{"title":"EnergyCo: project approved (Jul 2026)","url":"https://www.energyco.nsw.gov.au/news/hunter-transmission-project-conditions-of-approval"},{"title":"Infrastructure Pipeline: Sydney Ring","url":"https://infrastructurepipeline.org/project/sydney-ring"}],"country":"AU","capacity_mw":5000,"pm":{"contract":"EnergyCo appoints Transgrid as network operator under a commitment deed","regulation":"Regulated revenue for the network operator, details still being set","risk":"To be fixed when Transgrid's appointment is finalised"}},{"id":"newengland","name":"New England REZ transmission","short":"New England REZ","owner":"EnergyCo (NSW Government); network operator being procured","builders":"Shortlisted operators: Future Energy Networks, NewLeaf Energy, Verta Energy","states":["NSW"],"type":"Renewable energy zone","phase":"Approvals","summary":"A 315 km network to connect 6 GW of wind and solar in the New England region: 2.4 GW by 2032 and the rest by 2034. Federal approval was sought in February 2026 and the operator tender is underway.","route_text":"Bayswater north to energy hubs around Armidale","length_km":315,"length_note":"290 km of 500 kV plus 25 km of 330 kV","voltage":"500 kV and 330 kV","capacity":"6 GW by 2034","cost":{"baseline":1.345,"latest":3.7,"baseline_label":"AEMO 2020 plan, both stages (modelled)","latest_label":"AEMO 2024 plan, all stages, plus or minus 50%","history":[{"when":"Jul 2020","value":1.345,"label":"AEMO 2020 plan: Stage 1 about $1.03bn plus Stage 2 about $0.32bn (modelled)","src":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"},{"when":"Dec 2023","value":1.84,"label":"AEMO draft 2024 plan, plus or minus 50%","src":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"},{"when":"Jun 2024","value":3.7,"label":"AEMO 2024 plan, all stages, plus or minus 50%","src":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"}],"range":[1.85,5.55],"range_note":"AEMO range, plus or minus 50%"},"schedule":{"baseline":2031.45,"baseline_label":"June 2031","latest":2032.5,"latest_label":"2032 (Stage 1)","history":[{"when":"Jun 2024","target":"June 2031 (Stage 1), June 2033 (Stage 2)","label":"AEMO 2024 plan","src":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"},{"when":"Nov 2025","target":"Financial close 2028","label":"Financial close pushed from mid 2027 to 2028","src":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"},{"when":"Feb 2026","target":"2032 (Stage 1), 2034 (Stage 2)","label":"Construction from the second half of 2027, about six years","src":"https://www.pv-tech.org/australia-energyco-seeks-federal-approval-for-6gw-new-england-rez-transmission-backbone-spanning-315km/"}]},"milestones":[{"when":"Nov 2025","text":"Three consortia shortlisted to be the network operator"},{"when":"Feb 2026","text":"Federal environmental approval sought"},{"when":"2028","text":"Financial close with the network operator"},{"when":"2032","text":"Stage 1 in service, 2.4 GW"},{"when":"2034","text":"Stage 2 in service, a further 3.6 GW"}],"issues":["scope","approvals"],"lesson":"Published figures went from $1.84bn in AEMO's draft 2024 plan to $3.7bn for all stages in the final plan six months later. When scope and staging are still moving, early numbers are hard to compare. Plus or minus 50% is the honest range at this stage, and it is worth quoting the range, not just the midpoint.","route":[[[150.95,-32.39],[151.1,-31.6],[151.55,-30.75],[151.72,-30.3]]],"sources":[{"title":"Infrastructure Pipeline: New England REZ transmission","url":"https://infrastructurepipeline.org/project/new-england-rez-transmission-project"},{"title":"PV Tech: federal approval sought (Feb 2026)","url":"https://www.pv-tech.org/australia-energyco-seeks-federal-approval-for-6gw-new-england-rez-transmission-backbone-spanning-315km/"}],"country":"AU","capacity_mw":6000,"pm":{"contract":"Public private partnership: network operator being procured from three shortlisted consortia","regulation":"AER revenue determination for the network operator","risk":"To be set at financial close, expected 2028"}},{"id":"sydneyringsouth","name":"Sydney Ring South","short":"Sydney Ring South","owner":"Transgrid","builders":"Not yet appointed","states":["NSW"],"type":"Backbone","phase":"Planning","summary":"A proposed 500 kV link from Bannaby into South Western Sydney to ease a supply bottleneck. Still in the regulatory test: no corridor, route or cost has been settled.","route_text":"Bannaby towards South Western Sydney (indicative)","length_km":null,"voltage":"500 kV (preferred option)","capacity":null,"cost":{"baseline":null,"latest":null,"baseline_label":"Not set","latest_label":"To be set in the conclusions report, expected mid 2027","history":[{"when":"Jun 2022","value":2.25,"label":"AEMO estimate for the southern option, plus or minus 50%","comparable":false,"src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Jun 2023","value":1.55,"label":"Transgrid estimate for the southern ring","comparable":false,"src":"https://infrastructurepipeline.org/project/sydney-ring"}]},"schedule":{"baseline":null,"baseline_label":"Not set","latest":null,"latest_label":"Not set","history":[{"when":"Jun 2023","target":"2031","label":"Transgrid","src":"https://infrastructurepipeline.org/project/sydney-ring"},{"when":"Jun 2024","target":"September 2028","label":"AEMO","src":"https://infrastructurepipeline.org/project/sydney-ring"}]},"milestones":[{"when":"May 2026","text":"Draft regulatory report released; option estimated at about $3.2bn in net benefits"},{"when":"Aug 2026","text":"Consultation on the draft report closes"},{"when":"Mid 2027","text":"Conclusions report expected; route work starts only if it confirms the option"}],"issues":[],"lesson":"Early stage projects carry wide ranges. Estimates published for different options in different years should not be read as one project's cost moving.","route":[[[149.97,-34.43],[150.75,-34.05]]],"sources":[{"title":"Transgrid: Sydney Ring South","url":"https://www.transgrid.com.au/projects-innovation/sydney-ring-south/"},{"title":"Infrastructure Pipeline: Sydney Ring","url":"https://infrastructurepipeline.org/project/sydney-ring"}],"country":"AU","pm":{"contract":"Not yet chosen","regulation":"Regulated: still in the regulatory investment test","risk":"Not yet allocated"}},{"id":"qniconnect","name":"QNI Connect","short":"QNI Connect","owner":"Transgrid (NSW) and Powerlink (QLD)","builders":"Not yet appointed","states":["NSW","QLD"],"type":"Interconnector","phase":"Planning","summary":"A proposed expansion of the Queensland NSW interconnector, flagged as actionable in AEMO's 2024 plan. Still in the regulatory test.","route_text":"Northern NSW to southern Queensland (indicative)","length_km":null,"voltage":null,"capacity":null,"cost":{"baseline":1.25,"latest":2.52,"baseline_label":"AEMO estimate (June 2022)","latest_label":"AEMO estimate, plus or minus 50% (Dec 2023)","history":[{"when":"Jun 2022","value":1.25,"label":"AEMO estimate","src":"https://infrastructurepipeline.org/project/queensland-new-south-wales-interconnector"},{"when":"Dec 2023","value":2.52,"label":"AEMO estimate, plus or minus 50%","src":"https://infrastructurepipeline.org/project/queensland-new-south-wales-interconnector"}],"range":[1.26,3.78],"range_note":"AEMO range, plus or minus 50%"},"schedule":{"baseline":2033.0,"baseline_label":"2032 to 2033","latest":2032.3,"latest_label":"April 2032","history":[{"when":"Jun 2022","target":"Financial year 2032 to 2033","label":"Most likely timing (earliest 2028 to 2029)","src":"https://infrastructurepipeline.org/project/queensland-new-south-wales-interconnector"},{"when":"Jun 2024","target":"April 2032","label":"Service commencement; full capacity by March 2033","src":"https://infrastructurepipeline.org/project/queensland-new-south-wales-interconnector"}]},"milestones":[{"when":"Jun 2024","text":"AEMO's 2024 plan lists the project as actionable"},{"when":"April 2032","text":"Target service commencement"}],"issues":[],"lesson":"The published estimate doubled in 18 months while the project was still on paper, and no reason has been published. Early cost movement is normal; it is a reason to budget with ranges.","route":[[[150.93,-31.09],[151.67,-30.51],[151.55,-28.9],[151.35,-27.95]]],"sources":[{"title":"Infrastructure Pipeline: Queensland NSW Interconnector","url":"https://infrastructurepipeline.org/project/queensland-new-south-wales-interconnector"}],"country":"AU","pm":{"contract":"Not yet chosen; joint project of Transgrid and Powerlink","regulation":"Regulated: still in the regulatory investment test","risk":"Not yet allocated"}},{"id":"qniminor","name":"QNI Minor Upgrade","short":"QNI Minor Upgrade","owner":"Transgrid","builders":"Zinfra (construction) with Beca (line design)","states":["NSW"],"type":"Interconnector","phase":"Complete","summary":"An upgrade of the existing Queensland NSW link: 58 towers replaced and four substations upgraded along 300 km. $236m, finished in June 2022 on time and on budget.","route_text":"Liddell to Tamworth, with works at Armidale and Dumaresq","length_km":300,"voltage":"330 kV","capacity":null,"cost":{"baseline":0.236,"latest":0.236,"baseline_label":"Approved cost","latest_label":"Delivered on budget","history":[{"when":"2020","value":0.236,"label":"Project cost, with $102m of Commonwealth and NSW underwriting","src":"https://www.transgrid.com.au/projects-innovation/queensland-nsw-interconnector/"},{"when":"Jun 2022","value":0.236,"label":"Completed on budget","src":"https://www.transgrid.com.au/projects-innovation/queensland-nsw-interconnector/"}]},"schedule":{"baseline":2022.45,"baseline_label":"June 2022","latest":2022.45,"latest_label":"June 2022, on time","history":[{"when":"May 2020","target":"June 2022","label":"Construction started May 2020","src":"https://www.transgrid.com.au/projects-innovation/queensland-nsw-interconnector/"},{"when":"Jun 2022","target":"June 2022","label":"Completed on time","src":"https://www.transgrid.com.au/projects-innovation/queensland-nsw-interconnector/"}]},"milestones":[{"when":"Mar 2020","text":"AER determination"},{"when":"May 2020","text":"Construction starts"},{"when":"Jun 2022","text":"Complete, on time and on budget"}],"issues":[],"lesson":"Upgrading an existing corridor avoids most of what sinks new lines: no new easements, fewer approvals, familiar sites. It finished on time and on budget during COVID. Brownfield options are worth testing first.","route":[[[150.98,-32.37],[150.93,-31.09],[151.67,-30.51],[151.6,-29.1]]],"sources":[{"title":"Transgrid: Queensland NSW Interconnector","url":"https://www.transgrid.com.au/projects-innovation/queensland-nsw-interconnector/"},{"title":"Beca: Queensland NSW Interconnector Upgrade","url":"https://www.beca.com/what-we-do/projects/power-and-energy/queensland-new-south-wales-interconnector-upgrade"}],"country":"AU","pm":{"contract":"Design and construct: Zinfra with Beca as designer for the line uprating","regulation":"Regulated: AER determination March 2020, with $102m of government underwriting","risk":"Delivered on time and on budget"}},{"id":"wrl","name":"Western Renewables Link","short":"Western Renewables Link","owner":"AusNet (through Mondo)","builders":"Acciona and Genus (construction contract, December 2025)","states":["VIC"],"type":"Backbone","phase":"Approvals","summary":"190 km of 500 kV line from Bulgana near Ararat to Sydenham in Melbourne's north west, able to carry over 3 GW. The environment effects statement was approved in September 2026, and the Premier ordered an independent cost assessment.","route_text":"Bulgana to Sydenham","length_km":190,"voltage":"500 kV","capacity":"Over 3 GW","cost":{"baseline":0.37,"latest":1.5,"baseline_label":"AEMO estimate (July 2019)","latest_label":"Current estimate (Sep 2026)","history":[{"when":"Jul 2019","value":0.37,"label":"AEMO estimate, in operation by 2025","src":"https://infrastructurepipeline.org/project/western-renewables-link"},{"when":"Nov 2022","value":0.737,"label":"AEMO estimate","src":"https://infrastructurepipeline.org/project/western-renewables-link"},{"when":"Sep 2026","value":1.5,"label":"Current estimate","src":"https://www.abc.net.au/news/2026-09-15/western-renewables-link-ees-approval-ben-carroll-cost-assessment/107154342"}]},"schedule":{"baseline":2025.5,"baseline_label":"2025","latest":2029.5,"latest_label":"2029","history":[{"when":"Jul 2019","target":"2025","label":"AEMO","src":"https://infrastructurepipeline.org/project/western-renewables-link"},{"when":"Dec 2023","target":"July 2027","label":"AEMO","src":"https://infrastructurepipeline.org/project/western-renewables-link"},{"when":"2025","target":"December 2028","label":"Expected construction completion","src":"https://infrastructurepipeline.org/project/western-renewables-link"},{"when":"Sep 2026","target":"2029","label":"Current estimate","src":"https://www.abc.net.au/news/2026-09-15/western-renewables-link-ees-approval-ben-carroll-cost-assessment/107154342"}]},"milestones":[{"when":"Dec 2019","text":"AusNet selected by AEMO after a competitive tender"},{"when":"Jun 2025","text":"Environment effects statement on public exhibition"},{"when":"Dec 2025","text":"Construction contract awarded to Acciona and Genus"},{"when":"Sep 2026","text":"Environment effects statement approved; Premier orders an immediate independent cost assessment"},{"when":"Sep 2026","text":"Government says the cost assessment 'is not a pause'; estimate north of $1.5bn"},{"when":"Nov 2026","text":"Victorian state election"}],"issues":["community","approvals","political"],"lesson":"Nearly seven years after AusNet was selected, the line is still in approvals and its completion has moved four years. On contested routes, approvals and social licence can take longer than the build itself, so they belong on the critical path, not in the background.","route":[[[142.95,-37.08],[143.85,-37.45],[144.77,-37.7]]],"sources":[{"title":"ABC: Premier orders cost review (Sep 2026)","url":"https://www.abc.net.au/news/2026-09-15/western-renewables-link-ees-approval-ben-carroll-cost-assessment/107154342"},{"title":"VicGrid: Western Renewables Link","url":"https://www.vicgrid.com.au/transmission-projects/western-renewables-link"},{"title":"Infrastructure Pipeline: Western Renewables Link","url":"https://infrastructurepipeline.org/project/western-renewables-link"},{"title":"RenewEconomy: 'It is not a pause' (Sep 2026)","url":"https://reneweconomy.com.au/it-is-not-a-pause-victoria-insists-transmission-plan-on-track-as-network-denies-forces-land-buys-being-considered/"}],"country":"AU","capacity_mw":3000,"pm":{"contract":"Competitive tender run by AEMO: AusNet (through Mondo) plans, builds, owns and operates; Acciona and Genus construct","regulation":"Contestable Victorian framework, with costs passed into transmission charges","risk":"AusNet and its contractors, under government review"}},{"id":"marinus","name":"Marinus Link (Stage 1)","short":"Marinus Link","owner":"Marinus Link Pty Ltd (Commonwealth 49%, Victoria 33.3%, Tasmania 17.7%)","builders":"Prysmian (cable); Hitachi Energy (HVDC converters); TasVic Greenlink, a DT Infrastructure and Samsung C&T team (balance of works); Jacobs (delivery partner)","states":["TAS","VIC"],"type":"Interconnector","phase":"Construction","summary":"A 750 MW undersea HVDC link from Tasmania to Victoria. Final investment decision in August 2025, cable in manufacture, completion targeted for December 2030. A second 750 MW stage has been deferred.","route_text":"Heybridge (TAS) under Bass Strait to Hazelwood (VIC)","length_km":340,"length_note":"About 250 km undersea and 90 km underground","voltage":"HVDC","capacity":"750 MW (Stage 1)","cost":{"baseline":1.845,"latest":4.8,"baseline_label":"AEMO 2020 plan, Stage 1 (modelled)","latest_label":"At financial close (Sep 2025)","history":[{"when":"Jul 2020","value":1.845,"label":"AEMO 2020 plan, Stage 1 modelled (range $1.3bn to $2.4bn)","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Jun 2021","value":3.5,"label":"Regulatory test estimate, P50 (P90 $3.8bn)","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Nov 2023","value":2.9,"label":"TasNetworks estimate","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Jun 2024","value":3.8,"label":"AEMO 2024 plan","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Dec 2024","value":3.86,"label":"Revenue proposal","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Sep 2025","value":4.8,"label":"At financial close","src":"https://infrastructurepipeline.org/project/marinus-link"},{"when":"Feb 2026","value":3.47,"label":"AER approved capital cost, 2023 dollars (a different basis to the $4.8bn)","comparable":false,"src":"https://infrastructurepipeline.org/project/marinus-link"}]},"schedule":{"baseline":2027.5,"baseline_label":"As early as 2027","latest":2030.95,"latest_label":"December 2030","history":[{"when":"Before 2023","target":"As early as 2027","label":"Stage 1 original timing; Stage 2 as early as 2030","src":"https://en.wikipedia.org/wiki/Marinus_Link"},{"when":"Aug 2024","target":"2030","label":"Completion date locked in with the cable contract","src":"https://www.marinuslink.com.au/2024/08/marinus-link-secures-cables-2030-completion-date-locked-in/"},{"when":"2026","target":"December 2030","label":"Stage 1 completion; Stage 2 around 2033, subject to demand","src":"https://infrastructurepipeline.org/project/marinus-link"}]},"milestones":[{"when":"Sep 2023","text":"Scope cut to a single 750 MW cable; second stage deferred"},{"when":"May 2024","text":"Hitachi Energy awarded the HVDC converter contract"},{"when":"Aug 2024","text":"Prysmian awarded the cable contract"},{"when":"Aug 2025","text":"Final investment decision and federal environmental approval"},{"when":"Feb 2026","text":"AER final decision on Stage 1 costs"},{"when":"Dec 2030","text":"Target completion"}],"issues":["scope"],"lesson":"Long lead items drive the schedule. The cable and converter contracts were signed in 2024, a year before the investment decision, to hold manufacturing slots. The completion date was only locked in once the cable was secured.","route":[[[146.0,-41.08],[146.08,-38.85],[146.37,-38.27]]],"sources":[{"title":"Infrastructure Pipeline: Marinus Link Stage One","url":"https://infrastructurepipeline.org/project/marinus-link"},{"title":"Wikipedia: Marinus Link","url":"https://en.wikipedia.org/wiki/Marinus_Link"},{"title":"Marinus Link: cables secured, 2030 locked in (Aug 2024)","url":"https://www.marinuslink.com.au/2024/08/marinus-link-secures-cables-2030-completion-date-locked-in/"},{"title":"Marinus Link: final investment decision (Aug 2025)","url":"https://www.marinuslink.com.au/2025/08/marinus-link-welcomes-a-positive-final-investment-decision/"}],"country":"AU","capacity_mw":750,"pm":{"contract":"Owner managed packages: cable (Prysmian), HVDC converters (Hitachi Energy), balance of works (TasVic Greenlink), delivery partner (Jacobs)","regulation":"Regulated: AER approved $3.47bn (2023 dollars) for Stage 1","risk":"Government owned company, with long lead items locked in early"}},{"id":"copperstring","name":"CopperString","short":"CopperString","owner":"Powerlink Queensland (state owned)","builders":"Powerlink; Flinders substation under construction","states":["QLD"],"type":"Backbone","phase":"Early works","summary":"An 840 km line from Townsville to Mount Isa, linking the north west mining region to the grid. The estimate went from $1.8bn to $13.9bn; in late 2025 the plan was cut back to build the Eastern Link first, by 2032.","route_text":"Townsville to Hughenden (Eastern Link), then on to Mount Isa (Western Link)","length_km":840,"voltage":"330 kV (Eastern Link reverted from 500 kV)","capacity":null,"cost":{"baseline":1.8,"latest":13.9,"baseline_label":"Initial announcement (2020)","latest_label":"Queensland Government review (Apr 2025). Set before the scope was cut back; no new total has been published","history":[{"when":"2020","value":1.8,"label":"Initial announcement","src":"https://www.abc.net.au/news/2025-04-08/copperstring-transmission-line-cost-blowout-powerlink-katter/104979944"},{"when":"Apr 2025","value":13.9,"label":"Queensland Government review; scope had grown to include connections for mines and renewables","src":"https://www.abc.net.au/news/2025-04-08/copperstring-transmission-line-cost-blowout-powerlink-katter/104979944"},{"when":"Jun 2026","value":3.2,"label":"Total state investment committed so far, not a total cost estimate","comparable":false,"src":"https://www.pv-magazine-australia.com/2026/06/11/queensland-to-invest-3-2-billion-into-copperstring-transmission-project/"}],"stale":true},"schedule":{"baseline":2029.5,"baseline_label":"2029","latest":2032.5,"latest_label":"2032 (Eastern Link)","history":[{"when":"Original plan","target":"2029","label":"Completion by 2029","src":"https://www.abc.net.au/news/2025-04-08/copperstring-transmission-line-cost-blowout-powerlink-katter/104979944"},{"when":"Nov 2025","target":"2032 (Eastern Link)","label":"Energy Roadmap; Western Link timing not set","src":"https://www.treasury.qld.gov.au/newsroom/energy-road-map-copper-string/"}]},"milestones":[{"when":"Apr 2025","text":"Government review puts the cost at $13.9bn"},{"when":"Oct 2025","text":"Energy Roadmap: Eastern Link prioritised and reverted to 330 kV, $2.1bn in savings identified, Western Link replaced for now by a $200m North West Energy Fund"},{"when":"2025 to 2026","text":"Flinders substation construction starts ($225m)"},{"when":"Jun 2026","text":"State budget lifts total committed investment to $3.2bn"},{"when":"2032","text":"Eastern Link target"}],"issues":["scope","inflation","political"],"lesson":"The scope was set narrow, then grew to include the connections the line needed to be useful, then was cut back under a new government. A number announced before the scope is settled is a political figure, not a project estimate.","route":[[[146.82,-19.26],[144.2,-20.84]],[[144.2,-20.84],[139.49,-20.73]]],"route_planned_segments":[1],"sources":[{"title":"ABC: CopperString projected to cost almost $14b (Apr 2025)","url":"https://www.abc.net.au/news/2025-04-08/copperstring-transmission-line-cost-blowout-powerlink-katter/104979944"},{"title":"Queensland Treasury: Energy Roadmap delivery plan","url":"https://www.treasury.qld.gov.au/newsroom/energy-road-map-copper-string/"},{"title":"RenewEconomy: Queensland ratchets up investment (Jun 2026)","url":"https://reneweconomy.com.au/queensland-ratchets-up-investment-in-copperstring-transmission-project/"},{"title":"IndexBox: 2026 to 2027 budget allocation (Jun 2026)","url":"https://www.indexbox.io/blog/queensland-allocates-au32-billion-to-copperstring-transmission-project-in-2026-27-budget/"},{"title":"pv magazine: Queensland to invest $3.2 billion (Jun 2026)","url":"https://www.pv-magazine-australia.com/2026/06/11/queensland-to-invest-3-2-billion-into-copperstring-transmission-project/"}],"country":"AU","pm":{"contract":"State owned Powerlink delivering, with QIC advising on the western section","regulation":"Funded through the Queensland state budget","risk":"Queensland taxpayers"}},{"id":"syncons","name":"System Strength Project (Phase 1)","short":"System Strength syncons","owner":"Transgrid, with NSW Government support","builders":"GE Vernova (synchronous condensers)","states":["NSW"],"type":"Grid stability","phase":"Construction","summary":"Five large synchronous condensers at existing substations to keep the NSW grid stable as coal closes. The Phase 1 cost rose about 38% on the regulatory test figure.","route_text":"Newcastle, Kemps Creek, Armidale, Wellington and Darlington Point substations","length_km":null,"voltage":"Connected to the 330 kV network","capacity":null,"cost":{"baseline":0.815,"latest":1.13,"baseline_label":"Regulatory test (July 2025): five sites at an average $163m","latest_label":"Current Phase 1 total (Jul 2026)","history":[{"when":"Jul 2025","value":0.815,"label":"Implied by the regulatory test: five sites at an average of $163m each","src":"https://www.energy-storage.news/australias-transgrid-opens-pathway-for-900mw-of-grid-forming-battery-storage-as-synchronous-condenser-costs-surge-38/"},{"when":"Jul 2026","value":1.13,"label":"Current total for the five Phase 1 units","src":"https://www.energy-storage.news/australias-transgrid-opens-pathway-for-900mw-of-grid-forming-battery-storage-as-synchronous-condenser-costs-surge-38/"}]},"schedule":{"baseline":null,"baseline_label":"Not published","latest":null,"latest_label":"Construction from mid 2026","history":[{"when":"2026","target":"Construction from mid 2026","label":"Transgrid","src":"https://www.transgrid.com.au/projects-innovation/system-strength-project/frequently-asked-questions/"}]},"milestones":[{"when":"Jul 2025","text":"Regulatory test concludes on a portfolio of synchronous condensers and grid forming batteries"},{"when":"Jul 2026","text":"Plan revised: condensers cut from ten to eight, bigger role for grid forming batteries, as condenser costs and delays rise"},{"when":"Mid 2026","text":"Construction at five existing substations"}],"issues":["supply","inflation"],"lesson":"When a component's price and lead time blow out, the owner can change the solution. Transgrid is shifting part of the job from condensers to grid forming batteries owned by third parties. Keeping options open is a cost control tool.","points":[[151.7,-32.9],[150.79,-33.88],[151.67,-30.51],[148.94,-32.56],[146.0,-34.57]],"sources":[{"title":"Energy Storage News: condenser costs surge 38% (Jul 2026)","url":"https://www.energy-storage.news/australias-transgrid-opens-pathway-for-900mw-of-grid-forming-battery-storage-as-synchronous-condenser-costs-surge-38/"},{"title":"Transgrid: System Strength Project FAQs","url":"https://www.transgrid.com.au/projects-innovation/system-strength-project/frequently-asked-questions/"},{"title":"pv magazine: Transgrid backs grid forming batteries (Jul 2026)","url":"https://www.pv-magazine.com/2026/07/15/transgrid-backs-grid-forming-battery-technology-to-bolster-system-strength/"}],"country":"AU","pm":{"contract":"Supply contract with GE Vernova; installation at five existing substations","regulation":"Regulated system strength investment","risk":"Transgrid, with the plan revised as costs rose"}},{"id":"hvdc","name":"HVDC Cook Strait cable renewal","short":"HVDC Cook Strait","owner":"Transpower","builders":"Prysmian (cable design, manufacture and installation)","states":["NZ"],"country":"NZ","type":"Interconnector","phase":"Early works","summary":"Four new undersea cables between the North and South Islands to replace the 1991 cables, lifting the link from 1,200 MW to 1,400 MW. The Commerce Commission approved $1.14bn for Stage 1 in June 2026.","route_text":"Benmore (South Island) across Cook Strait to Haywards (Wellington)","length_km":null,"voltage":"HVDC","capacity":"1,400 MW (up from 1,200 MW)","capacity_mw":1400,"cost":{"baseline":1.14,"latest":1.14,"baseline_label":"Stage 1 allowance proposed by the Commerce Commission (Apr 2026)","latest_label":"Stage 1 allowance approved (Jun 2026)","history":[{"when":"2025","value":1.4,"label":"Whole programme as proposed by Transpower, including control systems to be approved separately","comparable":false,"src":"https://www.nzherald.co.nz/nz/transpower-proposes-14-billion-replacement-for-ageing-cook-strait-electricity-cables-linking-north-south-islands/JXXXBSJGKVGMPNVOAUI7TALW6I/"},{"when":"Apr 2026","value":1.14,"label":"Stage 1 allowance proposed by the Commerce Commission","src":"https://www.comcom.govt.nz/news-and-media/news-and-events/2026/commission-proposes-go-ahead-for-major-investment-to-replace-critical-cook-strait-cables-by-2030/"},{"when":"Jun 2026","value":1.14,"label":"Stage 1 approved (about $1.1bn)","src":"https://www.transpower.co.nz/hvdc-upgrade"}]},"schedule":{"baseline":2031.0,"baseline_label":"2030 to 2031","latest":2031.0,"latest_label":"2030 to 2031","history":[{"when":"2025","target":"New equipment operating 2031","label":"Transpower proposal","src":"https://www.nzherald.co.nz/nz/transpower-proposes-14-billion-replacement-for-ageing-cook-strait-electricity-cables-linking-north-south-islands/JXXXBSJGKVGMPNVOAUI7TALW6I/"},{"when":"2026","target":"2030 to 2031","label":"Cable manufacture from mid 2029, installation in the early 2030s","src":"https://www.transpower.co.nz/hvdc-upgrade"}]},"milestones":[{"when":"Dec 2024","text":"Prysmian agreement signed for cable design, manufacture and installation"},{"when":"Apr 2026","text":"Commerce Commission draft approval of $1.14bn"},{"when":"Jun 2026","text":"Final approval"},{"when":"2027","text":"Control system replacement to be approved separately"},{"when":"2029","text":"Cable manufacture begins"},{"when":"2031","text":"New cables and equipment in service"}],"issues":[],"lesson":"A hard deadline drives this one: the 1991 cables reach end of life in the early 2030s. Booking the cable maker in 2024, years before installation, protects a date that cannot slip far. It is the same lesson as Marinus Link.","pm":{"contract":"Supply and install contract with Prysmian for the cables; other packages to follow","regulation":"Regulated: Commerce Commission major capital proposal","risk":"Transpower above the approved allowance"},"route":[[[170.2,-44.57],[172.0,-43.6],[173.4,-42.2],[174.1,-41.3],[174.98,-41.15]]],"sources":[{"title":"Transpower: HVDC link upgrade programme","url":"https://www.transpower.co.nz/hvdc-upgrade"},{"title":"Commerce Commission: proposed approval (Apr 2026)","url":"https://www.comcom.govt.nz/news-and-media/news-and-events/2026/commission-proposes-go-ahead-for-major-investment-to-replace-critical-cook-strait-cables-by-2030/"},{"title":"NZ Herald: Transpower proposes $1.4 billion replacement","url":"https://www.nzherald.co.nz/nz/transpower-proposes-14-billion-replacement-for-ageing-cook-strait-electricity-cables-linking-north-south-islands/JXXXBSJGKVGMPNVOAUI7TALW6I/"},{"title":"Transpower: FY26 result (Aug 2026)","url":"https://www.transpower.co.nz/news/transpower-fy26-result-aotearoa-new-zealands-electrification-journey-gathers-pace"}]},{"id":"nigu","name":"North Island Grid Upgrade","short":"North Island Grid Upgrade","owner":"Transpower","builders":null,"states":["NZ"],"country":"NZ","type":"Backbone","phase":"Complete","summary":"A 186 km line from Whakamaru to Brownhill Road, plus 11 km of underground cable to Pakuranga, to secure Auckland's supply after the 2006 blackout. Commissioned in October 2012 at $894m, $70m over its approved cost.","route_text":"Whakamaru to Brownhill Road and Pakuranga (Auckland)","length_km":197,"length_note":"186 km overhead plus 11 km underground","voltage":"Built for 400 kV, operated at 220 kV","capacity":null,"cost":{"baseline":0.824,"latest":0.894,"baseline_label":"Approved cost (2007)","latest_label":"Final cost (2012)","history":[{"when":"2004","value":0.5,"label":"Initial estimate, before the design was settled","comparable":false,"src":"https://en.wikipedia.org/wiki/Whakamaru_to_Brownhill_Road_transmission_line"},{"when":"2007","value":0.824,"label":"Approved cost","src":"https://www.comcom.govt.nz/regulated-industries/electricity-lines/electricity-transmission/transpower-capital-investment-proposals/transpower-major-capital-proposal/north-island-grid-upgrade/"},{"when":"2012","value":0.894,"label":"Final cost","src":"https://www.comcom.govt.nz/regulated-industries/electricity-lines/electricity-transmission/transpower-capital-investment-proposals/transpower-major-capital-proposal/north-island-grid-upgrade/"},{"when":"Aug 2015","value":0.8763,"label":"Amended allowance approved by the Commerce Commission, about $18m short of the actual cost","comparable":false,"src":"https://www.comcom.govt.nz/regulated-industries/electricity-lines/electricity-transmission/transpower-capital-investment-proposals/transpower-major-capital-proposal/north-island-grid-upgrade/"}]},"schedule":{"baseline":null,"baseline_label":"Not published","latest":2012.83,"latest_label":"October 2012","history":[{"when":"Jul 2007","target":"Approved","label":"Electricity Commission approval, after an initial decline in 2006","src":"https://en.wikipedia.org/wiki/Whakamaru_to_Brownhill_Road_transmission_line"},{"when":"Oct 2012","target":"Commissioned","label":"Construction ran from February 2010","src":"https://en.wikipedia.org/wiki/Whakamaru_to_Brownhill_Road_transmission_line"}]},"milestones":[{"when":"2004","text":"Proposed, at an early estimate of $500m"},{"when":"Apr 2006","text":"Electricity Commission declines the first proposal"},{"when":"Jun 2006","text":"Auckland blackout shifts the politics"},{"when":"Jul 2007","text":"Revised proposal approved at $824m"},{"when":"Sep 2009","text":"Board of Inquiry final approval"},{"when":"Feb 2010","text":"Construction starts"},{"when":"Oct 2012","text":"Commissioned at $894m"},{"when":"Aug 2015","text":"Regulator approves $876.3m, leaving Transpower to absorb the rest"}],"issues":["approvals","community","scope"],"lesson":"Five years of approvals before a shovel went in, and the regulator later allowed only part of the overrun. Same pattern as EnergyConnect a decade earlier: owners should not assume every dollar over the approval will be recovered.","pm":{"contract":"Transpower managed construction","regulation":"Regulated: approved by the Electricity Commission, later reviewed by the Commerce Commission","risk":"Transpower absorbed about $18m the regulator did not allow"},"route":[[[175.8,-38.42],[175.45,-37.7],[175.05,-37.05],[174.9,-36.9]]],"sources":[{"title":"Commerce Commission: North Island grid upgrade","url":"https://www.comcom.govt.nz/regulated-industries/electricity-lines/electricity-transmission/transpower-capital-investment-proposals/transpower-major-capital-proposal/north-island-grid-upgrade/"},{"title":"Wikipedia: Whakamaru to Brownhill Road transmission line","url":"https://en.wikipedia.org/wiki/Whakamaru_to_Brownhill_Road_transmission_line"}]},{"id":"cuwlp","name":"Clutha Upper Waitaki Lines Project","short":"Clutha Upper Waitaki","owner":"Transpower","builders":null,"states":["NZ"],"country":"NZ","type":"Backbone","phase":"Complete","summary":"Upgrades to existing lines in the lower South Island, lifting northward transfer from about 600 MW to 1,100 MW. The last stage, duplexing 142 km of the Roxburgh to Livingstone line, finished in April 2022, ahead of schedule.","route_text":"Roxburgh to Livingstone, plus Cromwell to Twizel","length_km":142,"length_note":"Final stage: 142 km of line duplexed","voltage":"220 kV","capacity":"Northward transfer from about 600 MW to 1,100 MW","cost":{"baseline":null,"latest":0.197,"baseline_label":"Not published","latest_label":"Total approved cost; final cost not published","history":[{"when":"2015 to 2016","value":0.038,"label":"First two components delivered","comparable":false,"src":"https://www.transpower.co.nz/projects/clutha-upper-waitaki-lines-project-cuwlp"},{"when":"Approved","value":0.197,"label":"Total approved cost","src":"https://www.transpower.co.nz/projects/clutha-upper-waitaki-lines-project-cuwlp"}]},"schedule":{"baseline":null,"baseline_label":"Not published","latest":2022.3,"latest_label":"April 2022, ahead of schedule","history":[{"when":"Dec 2020","target":"Cromwell to Twizel complete","label":"Earlier stage","src":"https://www.transpower.co.nz/projects/clutha-upper-waitaki-lines-project-cuwlp"},{"when":"Apr 2022","target":"Complete","label":"Final stage finished ahead of schedule in 18 months","src":"https://www.transpower.co.nz/news/transpower-completes-clutha-upper-waitaki-lines-project"}]},"milestones":[{"when":"2015 to 2016","text":"First two components delivered for about $38m"},{"when":"Dec 2020","text":"Cromwell to Twizel circuits complete"},{"when":"Apr 2022","text":"Roxburgh to Livingstone duplexing complete, ahead of schedule"}],"issues":[],"lesson":"Upgrading existing lines rather than building new ones nearly doubled capacity with no new corridor. Beca's transmission team has pointed to this NZ habit of reconductoring and tower upgrades as a cost effective model Australia could copy.","pm":{"contract":"Transpower managed, delivered in stages","regulation":"Regulated: Commerce Commission approval","risk":"Transpower"},"route":[[[169.32,-45.47],[169.75,-45.2],[170.6,-44.95]],[[169.2,-45.04],[169.7,-44.6],[170.1,-44.26]]],"sources":[{"title":"Transpower: Clutha Upper Waitaki Lines Project","url":"https://www.transpower.co.nz/projects/clutha-upper-waitaki-lines-project-cuwlp"},{"title":"Transpower: project complete (Apr 2022)","url":"https://www.transpower.co.nz/news/transpower-completes-clutha-upper-waitaki-lines-project"},{"title":"EcoGeneration: southern lessons guide Beca's next moves","url":"https://www.ecogeneration.com.au/southern-lessons-guide-becas-next-moves/"}]}],"glossary":[{"term":"AEMO","def":"Australian Energy Market Operator. Runs the grid and the wholesale market, and writes the national plan for new transmission."},{"term":"AER","def":"Australian Energy Regulator. Decides how much of a network project's cost can be recovered from consumers through power bills."},{"term":"ISP","def":"Integrated System Plan. AEMO's national roadmap, updated every two years, listing the transmission projects needed and when."},{"term":"Actionable project","def":"A project the ISP says should go ahead now. It triggers the owner to progress it through the regulatory process."},{"term":"Regulatory test","def":"Short for the Regulatory Investment Test for Transmission: the cost benefit test a network must run before building a major project. The PADR and PACR are its draft and final reports."},{"term":"PADR","def":"Project Assessment Draft Report. The draft stage of the regulatory test, published for consultation."},{"term":"PACR","def":"Project Assessment Conclusions Report. The final stage of the regulatory test, confirming the preferred option."},{"term":"Contingent project","def":"A project whose cost is only added to a network's revenue once a trigger is met. The owner applies to the AER, which approves an amount."},{"term":"Early works","def":"Design, surveys, approvals and procurement funded before the main construction budget, so the project can start on time."},{"term":"Reopener","def":"A request to reopen a network's five year revenue deal to recover unexpected costs. The AER can refuse it."},{"term":"REZ","def":"Renewable Energy Zone. An area planned for a cluster of wind, solar and storage, connected by shared transmission."},{"term":"Network operator","def":"In NSW REZs, the company chosen to design, build, finance and run the zone's network, often for decades."},{"term":"EnergyCo","def":"The NSW Government's Energy Corporation. Plans and procures the state's REZ networks."},{"term":"Interconnector","def":"A transmission link between two states, letting them share power."},{"term":"kV","def":"Kilovolts. 500 kV lines are the biggest backbone lines in the east coast grid; 330 kV and 220 kV are the next tier."},{"term":"MW and GW","def":"Megawatts and gigawatts measure power. 1 GW is 1,000 MW."},{"term":"HVDC","def":"High voltage direct current. Used for long undersea cables such as Marinus Link, where AC loses too much power."},{"term":"Energisation","def":"Switching a new line on for the first time. Testing and commissioning follow before it runs at full capacity."},{"term":"Inter network testing","def":"AEMO's staged tests of a new interconnector before it can carry its full rated transfer."},{"term":"P50 and P90","def":"Estimate confidence. P50 means a 50% chance the cost comes in under the figure; P90 means 90%."},{"term":"Final investment decision","def":"The point where owners and financiers commit the money to build."},{"term":"EES and EIS","def":"Environment Effects Statement (Victoria) and Environmental Impact Statement (NSW). The main environmental assessments."},{"term":"CSSI","def":"Critical State Significant Infrastructure. A NSW planning category for projects essential to the state."},{"term":"Easement","def":"The legal right to build and access a line across private land. Landholders are paid for hosting it."},{"term":"Synchronous condenser","def":"A large spinning machine that stabilises the grid the way coal generators used to, without producing power."},{"term":"Grid forming battery","def":"A battery that can set voltage and frequency itself, helping keep the grid stable."},{"term":"Transpower","def":"New Zealand's state owned national grid owner and system operator."},{"term":"Commerce Commission","def":"New Zealand's regulator. Approves Transpower's major investments and how much it can charge."},{"term":"Major capex proposal","def":"Transpower's application to the Commerce Commission to approve a big investment, similar to a contingent project in Australia."},{"term":"Reconductoring","def":"Replacing the wires on an existing line with bigger or better ones to carry more power, without building a new line."},{"term":"Public private partnership","def":"A private consortium designs, builds, finances and runs an asset for decades, paid through an approved revenue stream."},{"term":"TWh","def":"Terawatt hour, a measure of energy over time. NZ uses roughly 40 TWh of electricity a year."}],"lessons":[{"title":"The first number is a concept, not a budget","body":"The biggest jumps come from projects whose first figure was published before the route and scope were settled. Central West Orana went from $0.65bn to $5.5bn, CopperString from $1.8bn to $13.9bn and Western Renewables Link from $0.37bn to $1.5bn. AEMO's early estimates carry a range of plus or minus 50%.","projects":["cworez","copperstring","wrl","newengland"]},{"title":"Approvals and landholders are on the critical path","body":"The longest slips are on contested routes. Western Renewables Link moved from 2025 to 2029 while in environmental approvals, and VNI West added two years for assessments and easement negotiations.","projects":["wrl","vniwest","hunter"]},{"title":"A failed contractor can cost more than any other single risk","body":"EnergyConnect's NSW section lost its construction partner when Clough collapsed. The cost rose 71% on a like for like basis and the finish slipped about three and a half years.","projects":["energyconnect"]},{"title":"Don't assume the regulator will cover an overrun","body":"In September 2026 the AER's preliminary position rejected Transgrid's request to recover the EnergyConnect overrun in the current period. In 2024 it cut $314m from HumeLink's Stage 2 request. Owners carry more cost risk than many assume. NZ saw the same thing a decade earlier: the regulator allowed only part of the North Island Grid Upgrade overrun.","projects":["energyconnect","humelink","nigu"]},{"title":"Small, brownfield and staged projects land","body":"The projects here that finished on time and on budget were upgrades of existing corridors or simpler sections of bigger jobs: the QNI upgrade, EnergyConnect's SA section, and NZ's Clutha Upper Waitaki upgrade, which finished ahead of schedule. Staging is now being used to rescue big schemes, such as VNI West's NSW section and CopperString's Eastern Link.","projects":["qniminor","energyconnectsa","cuwlp","vniwest","copperstring"]},{"title":"Lock in long lead items early, and keep options open","body":"Marinus Link and NZ's Cook Strait cable renewal both booked their cable makers years before installation. Marinus signed its cable and converter contracts a year before its investment decision to hold factory slots. When synchronous condenser costs rose 38%, Transgrid moved part of the job to grid forming batteries.","projects":["marinus","syncons","hvdc"]},{"title":"Politics is a project risk","body":"VNI West faces an opposition pledge to scrap it ahead of Victoria's November 2026 election. Western Renewables Link had a cost review ordered the day it won environmental approval. CopperString was cut back after a change of government.","projects":["vniwest","wrl","copperstring"]}],"changes":[{"date":"2026-09-17","project":"wrl","text":"Victoria says the Western Renewables Link cost assessment 'is not a pause'. Estimate north of $1.5bn.","src":"https://reneweconomy.com.au/it-is-not-a-pause-victoria-insists-transmission-plan-on-track-as-network-denies-forces-land-buys-being-considered/"},{"date":"2026-09-15","project":"wrl","text":"Environment effects statement approved; the Premier orders an independent cost assessment the same day.","src":"https://www.abc.net.au/news/2026-09-15/western-renewables-link-ees-approval-ben-carroll-cost-assessment/107154342"},{"date":"2026-09-22","project":"humelink","text":"Hitachi Energy delivers six 500 kV shunt reactors for HumeLink substations.","src":"https://utilitymagazine.com.au/hitachi-energy-delivers-giant-humelink-reactors"},{"date":"2026-09-01","project":"energyconnect","text":"AER preliminary position rejects Transgrid's bid to recover the EnergyConnect overrun in the current period.","src":"https://www.abc.net.au/news/2026-09-01/regulator-rejects-bid-for-transgrid-bailout/107102136"},{"date":"2026-08-28","project":"hvdc","text":"Transpower's FY26 result: 669 MW of new generation and batteries connected, 3,000 MW more expected by end of 2028.","src":"https://www.transpower.co.nz/news/transpower-fy26-result-aotearoa-new-zealands-electrification-journey-gathers-pace"},{"date":"2026-08-19","project":"vniwest","text":"Victorian Coalition pledges to scrap VNI West if it wins the November election.","src":"https://www.abc.net.au/news/2026-08-19/victorian-coalition-promises-to-scrap-vni-west-transmission-line/107053638"},{"date":"2026-07-28","project":"hunter","text":"Hunter Transmission Project gets NSW planning approval; target completion late 2029.","src":"https://www.energyco.nsw.gov.au/news/hunter-transmission-project-conditions-of-approval"},{"date":"2026-07-15","project":"syncons","text":"Synchronous condenser costs up 38%; Transgrid cuts condensers from ten to eight and leans on grid forming batteries.","src":"https://www.energy-storage.news/australias-transgrid-opens-pathway-for-900mw-of-grid-forming-battery-storage-as-synchronous-condenser-costs-surge-38/"},{"date":"2026-06-30","project":"hvdc","text":"Commerce Commission gives final approval to about $1.1bn for Stage 1 of the Cook Strait cable renewal.","src":"https://www.transpower.co.nz/hvdc-upgrade"},{"date":"2026-06-11","project":"copperstring","text":"Queensland budget lifts committed CopperString investment to $3.2bn.","src":"https://reneweconomy.com.au/queensland-ratchets-up-investment-in-copperstring-transmission-project/"},{"date":"2026-06-10","project":"energyconnect","text":"EnergyConnect NSW construction complete and the line energised.","src":"https://www.transgrid.com.au/media-publications/news-articles/energyconnect-powers-up-as-clean-energy-transition-forges-ahead/"},{"date":"2026-05-29","project":"sydneyringsouth","text":"Sydney Ring South draft regulatory report released.","src":"https://www.transgrid.com.au/projects-innovation/sydney-ring-south/"}],"upcoming":[{"when":"Late 2026","project":"energyconnect","text":"AEMO inter network testing on EnergyConnect"},{"when":"Late 2026","project":"hunter","text":"Hunter Transmission Project construction start, subject to Commonwealth approval"},{"when":"28 Nov 2026","project":"vniwest","text":"Victorian state election: decides the VNI West scrap pledge and the mood around the Western Renewables Link"},{"when":"2027","project":"hvdc","text":"HVDC control system replacement goes for separate approval"},{"when":"Mid 2027","project":"sydneyringsouth","text":"Sydney Ring South conclusions report"},{"when":"2027","project":"humelink","text":"HumeLink completion"}],"datacentres":{"au":{"title":"New South Wales","source":"https://www.transgrid.com.au/media-publications/news-articles/deep-transition-reshapes-nsw-s-energy-future/","source2":"https://www.transgrid.com.au/media/x2kjtx1d/2026-transmission-annual-planning-report_ch34.pdf","stats":[["0.5 GW","data centre peak demand today"],["3.5 GW","forecast by 2035"],["8.25 GW","in 10 connection applications, all in Greater Sydney"],["4x","higher than forecast a year earlier"]],"points":["Data centres rise from about 3% of NSW peak demand today to 20% by 2035","Existing grid capacity in the Sydney region is now largely committed","Meaningful new capacity waits on major projects like the Hunter Transmission Project and Sydney Ring South"],"links":["hunter","sydneyringsouth","humelink"]},"nz":{"title":"New Zealand","source":"https://www.bcg.com/publications/2026/data-centres-as-strategic-infrastructure","stats":[["125 MW","operating today"],["~725 MW","by 2035 in BCG's base case"],["3.5 TWh","new generation a year needed for 600 MW of new data centres"],["$51bn to $70bn","ten year economic activity, base case"]],"points":["Building a data centre takes 2 to 3 years; the generation and grid upgrades to power it take 3 to 6","BCG sees a 1.4 to 3.6 TWh generation shortfall by 2030 once data centre demand is added","BCG suggests regional precincts in Southland, Wairakei and Taranaki"],"links":["hvdc"]},"projects":[{"name":"AWS Auckland region","where":"Auckland","size":"At least 3 data centres; $7.5bn over 15 years","src":"https://www.nzherald.co.nz/business/aucklands-giant-new-data-centres-are-rising-the-staggering-power-theyll-chug/5V5GWXV5UVAFBOUQQMOGLV5JUU/"},{"name":"Microsoft Westgate","where":"Auckland","size":"Azure region, opened 2024","src":"https://www.bcg.com/publications/2026/data-centres-as-strategic-infrastructure"},{"name":"CDC Hobsonville and Silverdale","where":"Auckland","size":"98 MW operating or under construction","src":"https://www.bcg.com/publications/2026/data-centres-as-strategic-infrastructure"},{"name":"DCI Albany","where":"Auckland","size":"40 MW, $400m","src":"https://www.datacenterdynamics.com/en/news/dci-to-build-second-data-center-in-auckland-new-zealand/"},{"name":"Datagrid","where":"Makarewa, Southland","size":"280 MW consented, targeting 2028; financial close outstanding","src":"https://datacentresnz.com/insights/new-zealand-data-centre-build"}]}};
+const MAP = {"projection":{"lon_min":133.5,"lat_max":-17.2,"scale":40,"cos":0.8616291604415258},"width":713.4,"height":1068.0,"states":[{"abbr":"NSW","name":"New South Wales","path":"M608.1 665.2L609.0 665.6L609.4 665.4L609.1 665.7L607.8 665.5L607.8 665.8L606.3 664.8L604.9 664.9L609.7 667.0L612.3 666.8L612.8 665.3L612.3 670.7L607.2 671.6L611.1 673.1L605.2 674.6L609.1 675.5L600.7 684.7L600.4 691.8L598.8 693.5L597.4 691.5L596.1 693.8L599.8 695.9L594.5 706.2L597.4 715.0L595.4 715.3L594.6 711.6L591.8 713.5L592.9 716.9L588.9 715.5L587.6 716.1L589.3 719.6L585.2 723.7L582.7 733.4L578.2 740.9L574.8 740.1L576.8 744.1L573.9 747.6L573.8 762.7L565.4 788.6L566.8 794.2L564.3 795.3L568.8 797.7L570.5 802.5L566.7 803.1L567.9 812.2L503.5 784.0L507.2 775.9L504.3 774.7L504.0 770.6L501.0 767.6L499.7 753.8L489.7 749.1L484.3 752.2L479.2 749.7L476.3 754.4L469.5 751.8L467.1 756.3L463.3 756.6L451.9 750.9L437.2 753.7L427.5 750.1L424.3 751.7L414.8 744.1L408.6 746.7L400.3 744.8L395.3 746.6L393.7 751.6L395.7 754.9L391.6 754.4L388.7 757.2L383.2 755.1L375.9 748.2L373.9 742.7L360.9 732.0L348.8 727.5L346.8 725.5L347.1 720.3L341.0 719.7L338.5 713.5L339.4 703.7L331.3 699.2L323.5 699.2L320.2 693.9L317.1 696.0L315.0 703.2L311.0 702.4L309.1 694.6L305.6 693.2L306.6 685.5L301.1 684.3L300.6 679.3L295.8 678.9L294.2 676.0L281.8 676.0L276.1 680.7L275.6 678.2L269.7 677.6L266.8 674.5L258.6 673.6L258.5 472.0L532.8 472.0L537.0 465.7L547.6 459.8L551.5 455.0L558.4 457.3L578.7 453.5L584.0 458.6L594.6 457.3L603.5 461.6L604.7 465.8L612.6 469.6L612.8 476.0L616.7 479.1L621.9 470.1L627.5 466.9L629.9 470.4L637.9 468.3L640.2 460.3L636.1 452.8L650.9 446.7L653.6 442.4L657.6 445.6L658.8 442.8L663.5 446.6L667.9 444.4L675.8 446.3L678.2 441.9L684.5 441.9L688.5 438.3L691.2 438.7L689.6 439.6L689.1 440.8L690.6 439.4L691.2 441.4L691.2 438.8L692.3 442.3L691.1 453.2L694.1 457.4L693.1 465.7L690.2 466.9L692.4 467.1L683.9 483.9L683.6 499.0L671.7 541.3L672.5 546.4L675.1 548.5L674.3 554.3L663.6 585.8L658.6 589.9L655.3 596.7L657.3 600.6L656.2 609.7L649.2 613.1L644.7 620.0L636.5 618.2L635.4 621.5L639.8 619.9L644.0 621.6L630.2 628.8L630.5 627.3L629.8 628.1L629.8 627.6L628.4 627.1L629.5 629.0L630.2 629.0L630.8 628.6L625.9 635.4L625.3 631.0L624.1 630.6L624.3 635.3L622.1 634.5L620.7 636.1L622.7 636.6L620.7 637.5L622.7 639.0L623.2 636.1L623.7 638.5L625.1 634.8L625.2 639.0L620.5 645.8L622.5 641.5L618.4 644.3L620.5 646.5L617.5 652.9L612.1 654.8L612.3 651.4L609.9 651.8L611.3 651.0L611.3 650.2L609.8 651.6L610.0 653.4L608.9 649.1L605.6 650.0L608.5 650.7L606.7 655.5L609.2 652.6L611.7 655.2L609.6 655.7L608.3 658.2L613.2 654.9L612.4 658.2L613.9 658.7L613.6 657.4L614.6 656.9L614.0 656.1L614.7 655.3L615.0 657.0L613.5 661.1L614.1 661.7L613.2 661.9L613.5 664.9L610.2 662.9L611.6 666.1L611.2 665.5L608.1 665.2Z","label":[444.9,625.3]},{"abbr":"VIC","name":"Victoria","path":"M400.8 847.6L397.5 851.5L392.5 852.0L384.4 844.2L393.7 846.0L400.4 837.8L399.8 833.1L392.8 825.7L379.4 835.7L374.3 836.2L378.4 838.6L385.7 836.8L386.2 840.4L383.4 842.1L385.1 842.6L373.3 844.9L345.0 866.3L305.8 846.0L298.0 847.7L284.1 842.1L279.2 844.5L280.1 848.3L271.4 847.5L272.0 844.8L268.7 840.8L257.3 834.2L257.2 671.2L259.3 674.4L266.8 674.5L269.7 677.6L275.5 678.2L276.1 680.7L283.6 675.6L298.7 678.1L301.4 680.4L301.1 684.3L306.6 685.5L305.6 693.2L309.1 694.6L308.5 697.3L312.1 703.0L317.0 701.0L316.7 696.7L320.2 693.9L323.5 699.2L331.3 699.2L339.4 703.7L338.5 713.5L341.0 719.7L347.1 720.3L346.8 725.5L348.8 727.5L360.9 732.0L386.9 756.7L395.7 754.9L393.7 751.6L396.1 746.1L408.6 746.7L414.8 744.1L424.3 751.7L427.5 750.1L429.9 752.6L443.5 754.0L448.1 750.3L463.3 756.6L467.1 756.3L469.5 751.8L476.3 754.4L479.2 749.7L484.3 752.2L489.7 749.1L496.7 751.8L501.0 757.6L501.0 767.6L504.0 770.6L504.3 774.7L507.2 775.9L503.5 784.0L567.9 812.2L560.9 814.3L557.6 819.4L550.9 823.0L509.7 824.4L492.4 830.2L461.3 857.4L462.7 855.8L458.9 858.0L455.4 857.9L454.9 859.0L453.3 857.7L449.8 860.2L438.1 859.7L437.2 861.7L440.9 868.2L447.3 863.7L445.7 872.4L447.5 874.4L445.5 877.2L442.7 877.0L443.0 874.4L435.4 865.5L432.0 864.5L428.1 868.4L422.7 858.7L417.3 859.2L413.0 854.2L409.2 853.5L411.3 851.7L410.7 848.3L415.3 846.9L413.2 841.3L405.1 840.9L402.7 847.0L404.4 848.4L400.8 847.6Z","label":[380.7,772.6]},{"abbr":"QLD","name":"Queensland","path":"M418.8 -18.8L423.2 -10.4L425.6 -13.2L429.4 -12.1L427.0 -5.7L433.3 7.8L433.5 12.2L431.9 12.5L431.8 14.0L433.2 12.4L436.0 17.9L431.4 41.8L437.3 51.0L442.5 53.1L440.2 64.5L442.4 70.2L461.2 84.1L463.8 84.4L465.8 79.3L469.6 88.9L480.5 88.8L479.8 84.9L488.4 105.1L491.5 105.6L491.2 100.3L493.7 100.4L496.9 108.3L502.5 107.3L508.7 111.1L507.7 113.8L511.9 118.5L515.8 117.5L515.3 114.4L519.1 114.7L519.8 119.9L523.1 119.1L522.9 123.3L526.3 121.4L531.8 133.4L529.3 133.1L528.1 129.0L525.8 128.8L526.1 131.2L525.1 131.3L523.6 129.7L523.2 129.7L524.4 131.8L522.6 135.4L528.7 143.6L526.9 144.7L528.8 147.0L535.8 148.1L534.7 151.7L542.0 154.5L541.9 157.9L541.7 156.9L541.1 157.5L539.8 157.3L539.5 157.7L541.6 157.8L540.4 163.4L544.5 162.9L543.7 168.0L545.6 168.4L545.9 169.1L544.2 172.3L547.9 171.7L549.5 175.7L550.9 173.3L549.3 177.6L550.7 181.7L548.9 181.7L548.7 182.9L554.8 203.3L560.6 206.9L560.0 207.5L560.1 209.5L562.2 207.3L567.4 213.6L568.4 216.1L569.3 217.6L570.3 218.4L565.7 205.7L567.7 205.2L565.8 203.0L568.7 197.8L571.5 198.1L574.8 206.4L585.8 214.4L586.0 213.7L585.6 212.9L587.6 216.7L589.3 214.4L587.0 210.0L589.0 210.6L587.3 206.1L590.2 205.1L591.6 210.2L591.7 205.9L594.8 210.8L593.6 212.7L590.9 211.0L592.1 214.9L593.7 214.5L593.1 217.4L595.7 213.2L595.5 217.6L597.5 219.4L594.5 237.2L597.2 241.4L595.1 244.1L598.7 251.2L595.9 252.4L598.9 254.1L597.4 254.2L598.2 256.8L600.9 253.8L600.6 256.9L604.1 254.9L604.5 257.5L607.3 258.9L609.1 264.6L614.1 266.2L617.8 271.5L617.8 273.8L618.2 275.1L618.4 273.0L619.2 274.9L620.2 274.7L618.3 271.7L621.9 273.2L620.4 273.8L621.9 276.5L622.9 273.4L626.7 276.2L626.5 274.0L624.2 271.2L628.3 272.9L627.8 275.5L629.5 272.6L629.7 277.2L633.3 278.9L632.4 280.7L633.4 279.7L633.7 278.0L639.1 293.0L653.7 304.6L656.0 315.6L659.4 318.1L656.7 318.9L656.2 319.6L656.5 320.2L669.1 323.7L669.5 329.2L666.0 331.8L670.6 329.3L667.3 334.1L667.9 339.3L671.2 342.8L669.9 344.6L672.8 345.2L672.0 350.8L674.0 349.3L673.7 344.3L676.2 349.3L678.7 349.3L674.2 364.5L676.2 367.2L675.5 377.7L677.3 384.1L676.4 384.3L675.2 387.8L674.2 387.7L674.3 391.1L672.9 391.5L677.0 395.0L672.8 397.0L673.4 399.9L676.1 399.9L675.8 402.5L673.9 401.2L674.5 404.6L677.6 407.1L676.9 408.6L673.8 409.6L673.9 410.4L675.9 409.7L677.8 408.0L677.5 407.7L678.2 406.5L678.7 406.7L677.8 407.9L678.6 411.0L680.4 410.6L683.0 415.3L682.4 420.4L685.3 420.4L684.7 417.9L686.4 417.7L685.5 418.3L685.4 420.3L686.8 423.1L684.7 424.0L686.5 431.3L686.6 429.6L687.0 429.4L687.6 435.3L690.5 439.1L678.2 441.9L675.8 446.3L667.9 444.4L663.5 446.6L658.8 442.8L657.6 445.6L653.6 442.4L650.9 446.7L636.1 452.8L640.2 460.3L637.9 468.3L629.9 470.4L627.5 466.9L621.9 470.1L616.7 479.1L612.8 476.0L612.6 469.6L604.7 465.8L603.5 461.6L594.6 457.3L584.0 458.6L578.7 453.5L558.4 457.3L551.5 455.0L547.6 459.8L537.0 465.7L532.8 472.0L258.5 472.0L258.5 351.9L155.1 351.9L155.1 -20.0L176.8 -17.3L190.9 -11.5L195.0 -6.8L197.7 4.8L227.2 20.9L240.5 17.8L252.6 10.6L257.0 -8.1L265.3 -20.0L418.8 -18.8ZM690.2 410.5L687.7 421.2L686.3 421.6L687.2 407.8L690.2 410.5ZM670.3 334.5L673.8 325.8L673.8 321.8L671.8 320.8L679.7 311.8L679.9 308.5L676.2 304.6L681.2 299.9L681.4 307.7L684.5 312.3L675.8 334.4L674.7 343.7L672.6 342.8L670.3 334.5ZM613.4 262.2L610.5 263.8L607.6 258.8L604.8 256.9L604.3 254.8L602.4 251.6L605.1 249.9L609.5 253.7L611.2 251.3L613.4 262.2ZM438.8 42.9L438.5 39.8L441.3 41.7L442.0 51.5L438.5 51.2L437.4 46.7L433.3 41.9L438.8 42.9Z","label":[375.5,228.3]},{"abbr":"SA","name":"South Australia","path":"M172.7 705.7L174.6 705.0L173.4 701.5L164.2 691.1L162.8 684.5L157.8 677.3L151.2 692.3L150.4 703.1L145.6 714.1L146.8 716.6L142.6 718.7L135.2 715.9L126.6 721.5L120.7 720.9L116.6 724.0L114.5 721.8L118.6 717.2L121.1 707.7L130.2 707.8L133.6 710.1L136.1 708.4L138.2 696.7L137.3 689.6L134.9 690.4L137.9 684.5L136.1 677.4L138.6 677.2L140.2 673.7L138.8 672.2L142.4 668.9L141.3 667.1L154.3 654.4L148.6 642.7L155.1 637.3L155.5 639.1L155.9 639.3L157.0 636.6L153.4 632.2L151.7 623.1L153.2 622.3L149.5 619.8L150.5 618.6L148.3 616.3L149.4 615.0L146.5 608.6L147.7 632.0L142.7 630.2L136.2 637.2L133.1 649.6L128.0 658.4L106.6 668.0L90.0 686.4L89.3 693.7L88.1 691.2L83.8 693.1L84.0 698.0L82.4 696.6L81.1 698.6L82.4 702.1L78.8 704.4L86.4 701.4L84.8 705.9L86.3 711.2L84.6 712.3L79.0 706.4L73.0 709.8L60.4 694.1L55.5 695.5L58.8 689.2L59.3 691.9L63.9 692.9L62.0 694.1L64.3 697.7L69.5 696.5L66.6 696.1L67.1 693.5L65.7 692.3L66.3 696.1L65.1 695.8L63.6 682.7L60.0 678.0L61.1 672.8L58.0 667.1L45.8 657.1L46.4 649.5L44.9 645.2L39.9 641.3L42.0 641.2L41.4 639.0L36.5 638.5L39.3 639.3L39.0 641.8L32.8 637.8L29.9 639.0L29.6 637.0L26.7 633.0L26.8 636.3L29.6 637.9L28.5 640.0L25.2 633.7L22.0 632.7L23.9 632.5L23.7 629.7L19.3 628.3L22.0 625.6L19.3 620.9L20.0 620.4L24.3 621.0L22.5 621.0L24.0 623.8L27.2 619.7L24.6 612.4L19.2 609.6L20.2 610.8L12.0 613.7L12.6 608.0L15.5 607.5L11.1 601.4L9.3 602.6L8.8 600.2L6.2 600.1L5.8 596.2L3.2 595.5L1.8 598.8L-0.9 596.0L-3.6 597.7L-3.0 599.1L-1.2 598.9L-0.3 599.8L-0.4 600.2L-12.9 600.4L-17.2 595.6L-17.2 351.9L258.5 351.9L257.3 834.2L246.9 834.5L237.7 828.8L228.2 813.2L223.8 811.4L218.5 804.9L215.1 799.3L216.8 796.5L212.6 790.3L218.6 785.6L218.9 777.9L212.1 760.9L202.6 747.7L191.5 738.0L181.4 732.8L173.1 737.7L158.4 737.0L170.3 726.0L172.9 713.3L171.5 706.3L172.2 702.6L172.7 705.7ZM159.4 744.1L156.5 748.2L146.2 746.1L136.5 755.0L127.8 751.0L125.1 753.4L110.5 754.6L104.5 747.1L106.4 742.0L142.1 734.4L140.3 737.3L142.8 738.2L140.5 741.0L147.5 741.0L148.3 742.3L146.3 744.0L146.6 745.7L153.1 740.6L159.4 744.1Z","label":[120.5,473.7]},{"abbr":"TAS","name":"Tasmania","path":"M516.0 929.7L511.8 931.7L510.4 929.1L502.7 930.3L499.2 928.1L511.1 923.6L516.0 929.7ZM387.6 954.2L382.8 952.4L386.4 946.3L385.3 940.7L386.9 937.7L388.3 941.7L395.6 941.7L400.5 945.5L402.1 944.8L400.2 943.8L405.3 944.2L405.3 940.5L407.0 942.6L406.3 942.7L405.6 944.4L407.4 946.0L411.4 947.8L414.0 946.1L425.2 954.3L439.4 958.3L439.5 959.9L439.6 958.1L443.1 958.3L442.8 960.7L444.2 961.5L443.6 958.7L449.1 956.7L450.3 962.0L451.0 960.2L451.3 962.1L451.7 962.4L450.3 957.9L457.3 955.2L459.1 957.5L457.1 958.0L457.4 958.6L462.6 958.8L461.7 960.1L464.3 964.4L466.4 966.2L467.9 965.6L467.7 966.2L467.8 967.4L469.5 969.7L470.2 969.2L470.3 968.7L470.7 968.7L467.8 965.2L464.5 964.4L465.8 963.1L462.2 960.5L464.1 959.6L461.8 957.5L459.3 957.5L457.9 954.2L466.0 951.2L470.7 953.3L474.9 949.7L477.2 949.6L477.5 951.3L478.5 951.2L479.1 952.5L480.3 952.5L485.8 946.0L488.4 944.8L491.2 947.0L491.4 946.6L493.6 947.5L496.4 947.1L497.6 941.6L500.9 942.0L511.8 951.7L508.3 954.0L510.0 954.6L508.5 959.6L511.4 962.4L507.9 964.9L512.1 963.2L508.3 971.4L510.7 975.0L508.9 984.3L511.7 1001.0L509.8 1003.3L508.4 1001.2L510.0 997.0L507.4 994.8L505.2 995.0L508.1 991.5L503.0 995.2L507.9 995.9L504.0 995.7L501.4 996.7L502.6 998.7L497.4 1005.7L500.4 1004.6L500.1 1012.4L495.4 1014.2L497.9 1016.3L497.9 1021.1L492.5 1028.1L486.2 1026.8L486.7 1025.8L485.8 1024.5L486.1 1023.9L485.8 1023.3L485.5 1023.1L480.3 1023.0L486.4 1025.8L482.6 1026.6L484.4 1031.4L483.2 1032.8L479.7 1034.0L478.8 1031.0L481.4 1033.1L481.8 1028.3L479.4 1029.6L474.3 1021.2L474.1 1022.3L472.1 1021.0L469.2 1022.9L472.1 1021.6L476.4 1025.3L477.1 1034.1L475.1 1032.3L474.4 1032.9L474.3 1040.9L471.1 1043.3L470.5 1041.6L468.3 1041.7L469.3 1040.4L468.1 1038.5L467.4 1041.0L464.7 1039.6L466.8 1033.9L466.3 1034.3L463.6 1038.6L468.7 1043.6L464.7 1045.2L467.3 1046.1L465.9 1049.7L462.6 1048.6L465.3 1051.2L461.9 1052.6L460.8 1057.5L455.1 1057.3L450.1 1050.6L451.4 1053.7L440.8 1053.8L440.2 1051.9L438.3 1051.4L438.0 1053.4L435.9 1052.1L431.9 1054.8L430.7 1048.3L428.1 1047.3L430.6 1047.8L430.4 1045.2L433.7 1046.9L435.3 1046.2L435.2 1046.9L435.6 1048.3L435.8 1048.3L436.2 1046.5L438.5 1047.6L438.8 1044.9L436.6 1043.6L434.7 1045.9L433.0 1043.6L430.9 1045.4L428.0 1040.5L426.1 1042.9L428.3 1044.0L425.3 1044.6L419.9 1034.0L416.7 1030.9L413.4 1031.7L409.0 1018.3L405.4 1016.9L406.8 1014.8L402.1 999.9L412.0 1008.2L411.7 1009.5L412.7 1013.0L412.1 1009.4L413.3 1008.9L414.7 1010.0L415.5 1009.6L417.3 1010.1L417.7 1009.8L414.0 1009.4L415.6 1006.3L413.4 1004.9L412.9 1006.6L407.9 998.1L406.3 1001.1L404.0 1000.7L405.4 996.5L403.4 989.5L393.3 979.6L398.1 977.0L397.5 976.7L398.1 976.3L398.1 976.1L393.6 978.7L387.6 968.9L389.1 967.8L385.4 961.4L384.6 954.3L387.6 954.2ZM511.3 920.3L508.7 920.4L507.0 920.4L504.0 923.0L501.3 922.0L500.0 916.2L494.9 912.9L495.6 908.3L491.1 907.0L494.4 905.5L494.5 902.0L498.5 901.1L505.9 910.1L509.8 910.6L507.4 916.8L509.7 915.2L511.3 920.3ZM499.8 1041.1L496.2 1039.6L495.0 1036.3L495.4 1040.3L492.4 1041.5L488.9 1037.5L490.9 1035.8L486.9 1034.9L486.6 1032.3L488.7 1029.4L490.0 1033.1L494.9 1034.3L497.2 1032.6L494.5 1032.5L493.2 1030.5L495.1 1029.9L493.0 1027.7L498.7 1026.6L499.7 1030.6L497.2 1032.8L499.8 1041.1ZM472.3 1050.1L470.0 1051.7L468.6 1048.5L471.5 1050.3L471.5 1046.1L473.4 1046.6L475.3 1041.7L475.8 1043.9L477.6 1042.2L478.3 1039.0L474.8 1038.7L477.5 1037.6L475.8 1036.5L477.4 1034.6L480.2 1041.3L476.4 1044.2L478.3 1047.6L475.4 1052.6L472.3 1050.1ZM366.3 911.7L359.3 918.3L357.6 916.7L356.5 900.6L360.0 895.2L365.7 898.8L366.3 911.7Z","label":[453.5,997.5]},{"abbr":"NT","name":"Northern Territory","path":"M155.1 351.9L-17.2 351.9L-17.2 -20.0L155.1 -20.0L155.1 351.9Z","label":[68.9,165.9]},{"abbr":"ACT","name":"Australian Capital Territory","path":"M547.8 724.1L543.0 725.2L539.3 728.6L539.1 735.7L536.9 735.4L537.5 745.8L535.9 748.8L532.8 747.8L530.3 740.8L529.2 742.4L526.2 737.9L527.6 724.4L538.4 717.0L543.6 722.9L547.8 724.1Z","label":[533.0,732.0]}],"nz":{"projection":{"lon_min":165.8,"lat_max":-34.2,"scale":40,"cos":0.754709580222772},"width":392.4,"height":532.0,"path":"M336.9 217.0L341.7 218.7L339.0 222.6L333.9 237.6L328.5 243.0L326.9 250.5L320.7 256.2L306.9 281.9L291.3 294.1L284.9 296.8L283.2 288.7L278.8 287.2L275.6 289.7L273.7 288.8L274.4 281.0L271.3 282.0L272.7 283.9L272.0 285.4L265.9 283.7L266.0 281.5L272.6 275.5L273.7 276.2L273.0 273.7L275.8 271.3L282.0 259.0L284.9 243.9L283.3 237.4L276.7 228.7L264.7 225.1L257.2 216.6L247.1 213.7L243.1 210.6L240.3 204.1L243.1 197.4L253.9 190.9L260.1 190.5L265.5 184.7L269.0 156.2L273.1 158.1L276.0 155.9L273.4 154.2L271.5 155.4L274.4 150.7L271.3 151.4L271.4 146.9L272.3 145.0L277.0 144.2L277.0 142.0L273.2 142.6L269.2 128.5L272.8 124.0L268.9 125.9L264.4 114.5L267.7 114.8L269.9 121.8L269.8 119.2L271.8 118.7L269.2 118.1L273.4 115.1L276.2 116.1L272.5 111.7L271.3 112.3L272.7 109.7L267.7 109.8L266.0 112.7L262.6 113.3L259.8 102.5L253.0 90.1L255.3 89.9L259.3 95.3L258.4 97.3L259.7 96.7L260.6 98.6L262.4 95.1L261.1 92.6L261.6 86.9L257.5 87.7L255.7 85.5L263.4 81.7L258.2 83.8L256.8 83.3L258.5 83.3L261.1 78.5L259.4 77.0L259.2 79.5L257.6 81.1L255.8 78.9L256.1 76.7L253.0 77.8L257.2 81.7L255.4 82.7L249.8 78.7L244.5 70.4L245.9 68.7L244.8 66.8L245.2 69.1L243.9 70.4L253.7 85.9L250.0 88.0L248.3 82.7L229.7 54.8L231.2 49.5L233.7 50.1L233.8 47.9L234.6 49.3L237.3 44.5L235.4 43.8L235.2 45.5L234.4 43.0L234.5 46.4L229.6 47.6L228.5 52.7L225.6 47.7L227.0 44.1L224.9 46.8L223.4 44.9L225.1 43.3L222.7 43.6L220.2 40.3L223.3 36.4L222.1 29.8L211.3 14.0L207.5 11.2L208.4 8.5L212.1 9.8L219.7 8.5L218.5 12.9L216.5 10.7L214.6 13.7L217.3 14.5L217.6 18.0L218.4 14.1L219.5 20.0L223.1 25.4L221.0 23.0L221.1 24.4L226.4 28.4L225.4 32.3L228.5 30.7L228.2 26.7L230.8 23.9L232.5 26.8L229.6 28.1L231.2 31.2L235.1 32.6L235.1 29.1L241.0 32.3L239.2 34.6L240.3 35.9L241.7 32.6L244.3 32.0L247.2 36.7L251.4 37.5L252.2 39.3L249.3 38.1L248.0 40.7L250.4 40.8L252.1 46.8L255.1 44.9L252.5 43.6L252.2 43.0L255.9 42.7L258.2 40.0L257.8 44.5L260.3 46.9L257.6 45.2L264.7 55.8L264.6 58.1L261.9 57.7L264.1 59.5L263.2 60.8L265.2 62.4L265.9 65.7L262.5 62.7L259.2 63.6L258.4 60.5L258.2 65.7L262.8 65.2L262.5 71.5L266.3 73.7L266.4 76.3L272.4 83.1L271.9 85.4L274.1 86.1L270.2 86.2L271.1 91.5L269.2 88.5L269.4 95.7L273.4 96.4L269.4 97.3L272.3 104.9L270.0 104.7L268.8 102.3L266.3 103.9L268.2 104.1L267.1 105.0L268.1 108.3L270.2 105.8L274.0 106.0L274.5 110.3L275.8 105.5L276.6 109.3L278.5 108.8L278.6 107.0L280.1 107.4L280.6 110.8L285.0 109.7L287.6 112.4L287.5 118.1L288.8 120.3L294.7 119.2L296.1 122.1L293.7 110.5L290.9 106.6L292.9 106.5L291.5 105.5L293.9 103.4L292.3 100.2L292.8 97.3L288.9 94.4L288.4 91.6L293.8 92.3L296.7 102.6L303.4 100.7L299.4 105.0L299.3 107.0L300.2 107.6L300.8 104.9L303.4 105.6L303.9 114.1L305.5 114.2L304.5 121.7L306.2 123.3L308.1 129.9L307.2 130.8L310.2 132.3L313.0 137.0L310.2 135.9L311.0 134.8L308.4 132.6L306.2 132.9L307.8 137.3L313.3 138.6L314.4 140.8L315.3 140.6L314.5 136.7L316.1 139.3L329.6 147.1L341.1 150.6L342.2 151.3L340.1 151.4L342.1 152.9L342.6 151.3L346.6 152.6L354.9 148.6L360.4 139.0L368.1 135.6L368.1 133.7L376.7 134.4L384.9 139.2L385.3 140.7L378.8 152.5L379.8 155.1L377.9 162.6L379.2 164.7L377.4 173.3L370.7 180.4L366.3 180.1L367.2 182.5L364.8 195.4L368.3 197.2L365.6 202.2L364.3 203.6L363.5 201.2L363.8 195.6L350.6 194.4L340.1 200.0L336.2 205.9L335.2 209.2L336.9 217.0ZM294.6 84.2L293.5 86.1L287.8 80.9L288.9 80.8L287.8 77.3L289.4 76.7L289.1 74.6L293.8 79.1L292.9 81.7L294.6 84.2ZM211.7 358.8L209.2 368.6L210.7 374.3L209.7 374.7L212.3 376.1L207.7 377.6L212.9 377.3L213.6 378.8L214.2 376.6L215.2 379.4L219.3 377.9L220.8 381.8L220.2 386.2L217.3 387.6L215.8 382.0L215.1 385.6L216.3 388.2L211.8 387.3L209.7 385.0L210.2 383.7L199.9 386.2L206.7 383.3L202.2 380.9L199.8 381.5L198.5 386.6L177.1 396.6L167.4 403.1L165.2 410.4L162.2 413.9L163.1 428.2L154.7 441.5L152.9 451.3L145.7 460.3L149.7 463.1L143.6 467.9L150.2 463.2L150.3 467.0L136.9 471.3L133.3 478.9L123.8 485.8L122.2 490.7L116.5 491.7L119.4 492.0L117.9 494.0L108.4 497.7L98.5 497.5L97.7 499.3L93.3 498.2L91.9 494.4L86.5 495.3L87.9 494.4L85.1 493.9L85.9 496.1L84.3 496.6L79.1 496.1L83.5 495.4L77.5 493.6L77.8 496.8L74.5 493.1L78.0 492.0L77.6 488.7L75.5 491.1L71.6 485.5L61.5 487.7L58.6 484.9L60.1 483.8L57.7 479.9L54.0 478.4L49.9 478.0L48.5 482.0L45.1 482.9L29.0 480.8L26.3 478.1L34.8 469.8L30.3 471.7L28.7 474.8L28.2 473.3L24.6 475.5L25.9 472.0L30.4 469.2L26.9 469.6L28.5 466.4L25.0 470.6L20.4 471.8L20.8 464.3L32.9 463.1L36.9 459.9L29.4 460.8L32.9 458.0L29.5 458.3L29.6 455.8L36.0 455.0L34.8 453.9L37.9 451.7L27.6 455.0L29.2 448.4L34.8 449.5L30.5 446.3L31.0 444.7L32.9 443.3L35.0 445.1L34.2 446.2L37.7 446.5L36.6 449.1L39.2 447.3L42.4 451.1L37.7 445.1L41.7 443.4L44.0 445.3L45.5 444.5L43.6 444.2L43.7 442.1L37.7 442.8L36.6 437.3L41.4 439.4L37.9 436.1L39.8 433.6L42.0 437.4L42.2 435.8L44.5 435.8L40.8 432.3L46.4 433.5L42.2 430.6L47.9 425.7L49.8 427.6L50.1 431.7L51.7 431.7L50.0 423.6L53.0 423.4L53.4 427.3L54.2 423.7L52.8 421.4L56.7 422.6L54.2 419.9L58.9 416.1L60.7 416.0L64.4 419.9L61.5 412.2L67.3 404.8L70.3 404.7L69.5 402.3L75.7 398.0L78.4 394.1L77.6 393.6L85.9 390.6L90.7 391.9L109.3 378.0L118.3 374.9L130.0 362.3L134.0 361.5L136.0 358.5L132.8 360.7L135.5 356.3L147.9 350.2L152.7 345.7L163.8 330.0L171.7 305.2L171.1 302.7L176.3 302.3L182.8 298.6L187.0 290.0L189.3 288.6L190.0 284.0L191.4 283.7L190.4 267.5L202.5 255.6L203.6 255.1L203.5 257.1L205.1 256.2L206.1 254.6L204.0 254.6L205.2 253.1L212.5 252.1L217.3 253.0L209.6 252.8L207.1 257.9L208.1 262.0L213.0 265.7L217.9 263.9L219.1 270.5L217.3 272.7L218.3 272.7L219.4 277.0L218.3 278.0L219.9 279.6L220.5 284.3L223.8 284.1L235.1 274.3L237.7 276.3L239.9 273.5L237.9 273.4L238.7 271.8L243.1 269.0L243.7 271.0L247.3 268.0L248.6 269.3L246.6 269.1L245.1 272.1L240.9 272.5L240.9 276.3L242.4 274.3L245.4 273.9L246.2 274.3L242.4 277.6L243.3 281.2L240.7 283.4L245.6 281.5L244.1 280.6L251.6 279.0L244.4 279.7L246.0 275.2L246.8 277.9L248.9 275.7L248.6 272.7L247.5 274.1L246.0 272.4L247.5 270.8L250.4 272.8L253.1 270.9L253.8 274.8L257.4 272.4L255.3 277.1L252.6 276.6L254.1 279.6L245.6 283.2L257.4 280.6L254.9 284.9L251.6 284.8L249.1 289.5L249.3 292.7L250.7 294.4L251.1 292.3L254.4 300.9L256.4 301.2L254.0 306.3L247.7 313.2L244.3 321.6L238.6 327.1L239.2 329.5L237.1 328.7L234.2 331.6L226.0 350.2L214.8 356.1L211.7 358.8ZM73.8 514.7L63.5 519.5L59.3 517.5L54.8 520.5L58.2 520.2L56.5 522.4L51.8 522.1L52.7 519.5L55.3 518.3L55.2 514.6L58.7 513.1L58.5 510.2L60.8 508.4L59.1 504.3L60.0 499.9L65.4 500.0L71.8 506.6L71.5 508.4L66.7 507.8L65.4 510.9L67.9 509.3L71.0 510.6L70.4 511.7L73.4 510.9L73.9 513.6L72.4 513.9L73.8 514.7Z"}};
+const P = DATA.projects;
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const PHASES = DATA.meta.phases;
+const ISSUES = DATA.issues;
+const NOW = 2026.75;
+const GLOSS = Object.fromEntries(DATA.glossary.map(g => [g.term, g.def]));
+
+/* Helpers */
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const phaseKey = ph => ph.toLowerCase().replace(/\s+/g, "");
+const phaseVar = ph => `var(--p-${phaseKey(ph)})`;
+const planned = ph => ["Planning", "Approvals", "Early works"].includes(ph);
+function money(bn, p) {
+  if (bn == null) return "Not set";
+  const c = p && p.country === "NZ" ? "NZ$" : "$";
+  if (bn < 1) return c + Math.round(bn * 1000) + "m";
+  const s = bn >= 10 ? bn.toFixed(1) : bn.toFixed(2);
+  return c + s.replace(/\.?0+$/, "") + "bn";
+}
+const growth = p => (p.cost.baseline != null && p.cost.latest != null) ? p.cost.latest / p.cost.baseline - 1 : null;
+const slip = p => (p.schedule.baseline != null && p.schedule.latest != null) ? p.schedule.latest - p.schedule.baseline : null;
+const half = x => Math.round(x * 2) / 2;
+const yrs = x => (x === 1 ? "1 yr" : (x % 1 ? x.toFixed(1) : x) + " yrs");
+function pct(g, p) {
+  if (g == null) return "";
+  if (Math.abs(g) < 0.005) return p && p.phase !== "Complete" ? "No change yet" : "On budget";
+  return (g > 0 ? "+" : "") + Math.round(g * 100) + "%";
+}
+function slipText(s, complete) {
+  if (s == null) return "";
+  const r = half(s);
+  if (r === 0) return complete ? "On time" : "No change";
+  return r > 0 ? "+" + yrs(r) : yrs(-r) + " earlier";
+}
+const lc = s => String(s).replace(/^(As|Mid|Late|Early|Not)\b/, m => m.toLowerCase());
+const chgClass = g => g == null ? "na" : (Math.abs(g) < 0.005 ? "ok" : (g > 0 ? "up" : "ok"));
+
+/* Tooltip */
+const tip = document.getElementById("tip");
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x + 14)) + "px";
+  tip.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+document.addEventListener("pointermove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (t && !t.closest("[hidden]")) showTip(t.dataset.tip, e.clientX, e.clientY); else hideTip();
+});
+document.addEventListener("scroll", hideTip, { passive: true });
+
+/* Term popovers */
+const pop = document.getElementById("pop");
+let popFor = null;
+function openPop(btn) {
+  const term = btn.dataset.term;
+  pop.innerHTML = `<b>${esc(term)}</b>${esc(GLOSS[term] || "")}`;
+  pop.hidden = false; popFor = btn;
+  const r = btn.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
+  pop.style.top = (r.bottom + h + 8 > window.innerHeight ? r.top - h - 8 : r.bottom + 8) + "px";
+}
+function closePop() { pop.hidden = true; popFor = null; }
+document.addEventListener("click", e => {
+  const t = e.target.closest(".term");
+  if (t) { e.stopPropagation(); popFor === t ? closePop() : openPop(t); return; }
+  if (!e.target.closest("#pop")) closePop();
+});
+document.addEventListener("scroll", closePop, { passive: true });
+
+/* Overview */
+const withCost = P.filter(p => p.cost.baseline != null && p.cost.latest != null);
+const auCost = withCost.filter(p => p.country === "AU");
+const sumBase = auCost.reduce((a, p) => a + p.cost.baseline, 0);
+const sumLatest = auCost.reduce((a, p) => a + p.cost.latest, 0);
+document.getElementById("eyebrow").textContent = `Australia and New Zealand grid build \u00b7 ${P.length} projects \u00b7 data to ${DATA.meta.data_as_of}`;
+document.getElementById("footerText").textContent = `Compiled from public sources to ${DATA.meta.data_as_of}. Figures are estimates and change often; check the linked sources before relying on a number.`;
+const delivering = P.filter(p => slip(p) != null && p.phase !== "Complete");
+const avgSlip = delivering.reduce((a, p) => a + slip(p), 0) / delivering.length;
+const cleanFinish = P.filter(p => p.phase === "Complete" && Math.abs(growth(p)) < 0.005 && Math.abs(slip(p)) < 0.01);
+const biggest = [...withCost].sort((a, b) => growth(b) - growth(a))[0];
+document.getElementById("headline").innerHTML =
+  `For the ${auCost.length} Australian projects with a cost history, the first published estimates added up to <b>${money(sumBase)}</b>. The latest add up to <b>${money(sumLatest)}</b>. ` +
+  `The biggest jump is ${esc(biggest.short)}, now about ${Math.round(biggest.cost.latest / biggest.cost.baseline)} times its first estimate.`;
+document.getElementById("kpis").innerHTML = [
+  [money(sumLatest), "", `latest estimates across ${auCost.length} Australian projects`],
+  [pct(sumLatest / sumBase - 1), "hot", `on their first estimates of ${money(sumBase)} combined`],
+  [`${yrs(half(avgSlip))}`, "", `average slip for the ${delivering.length} projects still being delivered`],
+  [`${cleanFinish.length} of ${P.length}`, "", "finished on time and on budget, both smaller upgrades"]
+].map(([v, c, k]) => `<div class="kpi"><div class="v ${c}">${v}</div><div class="k">${k}</div></div>`).join("");
+document.getElementById("phaseTitle").textContent = `Where the ${P.length} projects are now`;
+const phaseCounts = PHASES.map(ph => ({ ph, n: P.filter(p => p.phase === ph).length }));
+document.getElementById("phasebar").innerHTML = phaseCounts.filter(c => c.n).map(c =>
+  `<span style="flex:${c.n};background:${phaseVar(c.ph)}" data-tip="<b>${c.ph}</b>${c.n} project${c.n === 1 ? "" : "s"}"></span>`).join("");
+document.getElementById("phaselegend").innerHTML = phaseCounts.map(c =>
+  `<span><i class="sw" style="background:${phaseVar(c.ph)}"></i>${c.ph} ${c.n}</span>`).join("");
+
+/* Shared: open project from any [data-open] */
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]");
+  if (o) { e.preventDefault(); openDrawer(o.dataset.open, o); }
+});
+document.addEventListener("keydown", e => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open][role='button']")) {
+    e.preventDefault(); openDrawer(e.target.dataset.open, e.target);
+  }
+});
+
+/* Cost chart */
+const state = { costSort: "growth", costScale: "log", schedSort: "slip" };
+function segCtl(id, key, render) {
+  const el = document.getElementById(id);
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state[key] = b.dataset.v;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  });
+}
+function nameCell(p) {
+  return `<button type="button" class="dname" data-open="${p.id}"><i class="sw" style="background:${phaseVar(p.phase)}"></i><span class="n">${esc(p.short)}</span></button>`;
+}
+function renderCost() {
+  const log = state.costScale === "log";
+  const min = 0.2, max = 16, lmax = 14.5;
+  const X = v => log ? (Math.log(v / min) / Math.log(max / min)) * 100 : (v / lmax) * 100;
+  const ticks = log ? [0.25, 0.5, 1, 2, 4, 8, 16] : [0, 2, 4, 6, 8, 10, 12, 14];
+  const tickLbl = v => v === 0 ? "$0" : money(v);
+  document.getElementById("costSub").textContent = log
+    ? "Growth scale: each step along the axis doubles the cost, so the length of a line shows how much the estimate grew."
+    : "Dollar scale: the length of a line shows how many dollars were added. Small projects sit close to zero.";
+  const rows = [...withCost].sort((a, b) => state.costSort === "growth" ? growth(b) - growth(a) : b.cost.latest - a.cost.latest);
+  const tickHTML = ticks.map(t => `<span class="tick" style="left:${X(Math.max(t, 0.0001)).toFixed(2)}%"></span>`).join("");
+  const html = rows.map(p => {
+    const a = X(p.cost.baseline), b = X(p.cost.latest), g = growth(p);
+    const mids = p.cost.history.filter(h => h.comparable !== false && h.value != null && h.value !== p.cost.baseline && h.value !== p.cost.latest);
+    const midHTML = mids.map(h => `<span class="dot mid" style="left:${X(h.value).toFixed(2)}%" data-tip="<b>${esc(h.when)}: ${money(h.value, p)}</b>${esc(h.label)}"></span>`).join("");
+    const same = Math.abs(g) < 0.005;
+    const tipB = `<b>${esc(p.short)}: first estimate ${money(p.cost.baseline, p)}</b>${esc(p.cost.baseline_label)}`;
+    const tipL = `<b>${esc(p.short)}: latest ${money(p.cost.latest, p)}</b>${esc(p.cost.latest_label)}`;
+    const r = p.cost.range;
+    const rngHTML = r ? `<span class="rng" style="left:${X(r[0]).toFixed(2)}%;width:${(X(Math.min(r[1], 16)) - X(r[0])).toFixed(2)}%" data-tip="<b>${esc(p.short)}: ${money(r[0], p)} to ${money(r[1], p)}</b>${esc(p.cost.range_note || "Published range")}"></span>` : "";
+    return `<div class="drow">
+      ${nameCell(p)}
+      <div class="dtrack">${tickHTML}${rngHTML}
+        ${same ? "" : `<span class="segm" style="left:${Math.min(a, b).toFixed(2)}%;width:${Math.abs(b - a).toFixed(2)}%"></span>`}
+        ${midHTML}
+        ${same ? `<span class="dot ok" style="left:${b.toFixed(2)}%" data-tip="<b>${esc(p.short)}: ${money(p.cost.latest, p)}</b>Delivered on budget"></span>` :
+          `<span class="dot base" style="left:${a.toFixed(2)}%" data-tip="${tipB}"></span><span class="dot latest" style="left:${b.toFixed(2)}%" data-tip="${tipL}"></span>`}
+      </div>
+      <div class="dval"><b class="${chgClass(g)}">${pct(g, p)}${p.cost.stale ? ' <span class="flag" data-tip="Set before the scope was cut back. No new total published.">Out of date</span>' : ""}</b><small>${same ? money(p.cost.latest, p) : `${money(p.cost.baseline, p)} to ${money(p.cost.latest, p)}`}</small></div>
+    </div>`;
+  }).join("");
+  const axis = `<div class="daxis"><span class="pad"></span><div class="ticks">${ticks.map(t => `<span style="left:${X(Math.max(t, 0.0001)).toFixed(2)}%">${tickLbl(t)}</span>`).join("")}</div><span class="pad"></span></div>`;
+  document.getElementById("costChart").innerHTML = html + axis;
+  const noCost = P.filter(p => growth(p) == null).map(p => p.short);
+  document.getElementById("costNote").textContent = noCost.length ? `Not shown, no comparable cost history: ${noCost.join(", ")}.` : "";
+}
+segCtl("costSort", "costSort", renderCost);
+segCtl("costScale", "costScale", renderCost);
+renderCost();
+
+/* Schedule chart */
+function renderSched() {
+  const y0 = 2021.5, y1 = 2034.5;
+  const X = y => ((y - y0) / (y1 - y0)) * 100;
+  const ticks = [2022, 2024, 2026, 2028, 2030, 2032, 2034];
+  const rows = P.filter(p => slip(p) != null).sort((a, b) =>
+    state.schedSort === "slip" ? (slip(b) - slip(a)) || (b.schedule.latest - a.schedule.latest) : a.schedule.latest - b.schedule.latest);
+  const tickHTML = ticks.map(t => `<span class="tick" style="left:${X(t).toFixed(2)}%"></span>`).join("") + `<span class="now" style="left:${X(NOW).toFixed(2)}%"></span>`;
+  document.getElementById("schedNote").textContent = "No first target published, so not shown: " + P.filter(p => slip(p) == null).map(p => p.short).join(", ") + ".";
+  const html = rows.map(p => {
+    const s = slip(p), a = X(p.schedule.baseline), b = X(p.schedule.latest);
+    const done = p.phase === "Complete", zero = Math.abs(s) < 0.01;
+    const tipB = `<b>${esc(p.short)}: first target ${esc(p.schedule.baseline_label)}</b>`;
+    const tipL = `<b>${esc(p.short)}: ${done ? "finished" : "forecast"} ${esc(p.schedule.latest_label)}</b>`;
+    const marks = zero && done
+      ? `<span class="dot ok" style="left:${b.toFixed(2)}%" data-tip="${tipL}"></span>`
+      : `<span class="segm ${s < 0 ? "good" : ""}" style="left:${Math.min(a, b).toFixed(2)}%;width:${Math.abs(b - a).toFixed(2)}%"></span>
+         <span class="dot base" style="left:${a.toFixed(2)}%" data-tip="${tipB}"></span>
+         <span class="dot latest" style="left:${b.toFixed(2)}%" data-tip="${tipL}"></span>`;
+    const cls = zero ? "ok" : (s > 0 ? "up" : "ok");
+    return `<div class="drow">${nameCell(p)}<div class="dtrack">${tickHTML}${marks}</div>
+      <div class="dval"><b class="${cls}">${slipText(s, done)}</b><small>${zero ? esc(p.schedule.latest_label) : `Was ${esc(lc(p.schedule.baseline_label))}, now ${esc(lc(p.schedule.latest_label))}`}</small></div></div>`;
+  }).join("");
+  const axis = `<div class="daxis"><span class="pad"></span><div class="ticks">${ticks.map(t => `<span style="left:${X(t).toFixed(2)}%">${t}</span>`).join("")}</div><span class="pad"></span></div>`;
+  document.getElementById("schedChart").innerHTML = html + axis;
+}
+segCtl("schedSort", "schedSort", renderSched);
+renderSched();
+
+/* Scorecard */
+const LATE = 1, DEAR = 0.5;
+const quadOf = p => {
+  const late = half(slip(p)) > LATE, dear = growth(p) > DEAR;
+  return late && dear ? "bad" : !late && !dear ? "good" : late ? "late" : "dear";
+};
+function renderScatter() {
+  const box = document.getElementById("scatter");
+  const W = box.clientWidth || 800;
+  const pts = P.filter(p => growth(p) != null && slip(p) != null);
+  const x0 = -1.25, x1 = 4.5, ym = 0.85, yM = 10;
+  const X = v => ((v - x0) / (x1 - x0)) * 100;
+  const Y = m => 100 - (Math.log(m / ym) / Math.log(yM / ym)) * 100;
+  let h = "";
+  h += `<div class="zone good" style="left:0;width:${X(LATE)}%;top:${Y(1 + DEAR)}%;bottom:0"></div>`;
+  h += `<div class="zone bad" style="left:${X(LATE)}%;right:0;top:0;height:${Y(1 + DEAR)}%"></div>`;
+  [-1, 0, 1, 2, 3, 4].forEach(v => {
+    h += `<span class="gx ${v === 0 ? "zero" : ""}" style="left:${X(v)}%"></span>`;
+    const l = v === -1 ? "1 yr early" : v === 0 ? "On time" : "+" + yrs(v);
+    h += `<span class="tx" style="left:${X(v)}%">${l}</span>`;
+  });
+  [[1, "On budget"], [2, "2x"], [4, "4x"], [8, "8x"]].forEach(([m, l]) => {
+    h += `<span class="gy ${m === 1 ? "zero" : ""}" style="top:${Y(m)}%"></span><span class="ty" style="top:${Y(m)}%">${l}</span>`;
+  });
+  h += `<span class="zlab" style="left:8px;top:calc(${Y(1 + DEAR)}% + 6px)">Close to plan</span>`;
+  h += `<span class="zlab" style="right:8px;top:6px">Later and dearer</span>`;
+  h += `<span class="axis-t" style="left:-56px;top:-30px">Latest cost as a multiple of the first estimate</span>`;
+  h += `<span class="axis-t" style="left:0;bottom:-48px">Delay against first target &rarr;</span>`;
+  const groups = {};
+  pts.forEach(p => { const k = half(slip(p)) + "|" + (growth(p) + 1).toFixed(2); (groups[k] = groups[k] || []).push(p); });
+  const place = { hunter: "below", humelink: "above" };
+  Object.values(groups).forEach(g => {
+    const p0 = g[0], x = X(half(slip(p0))), y = Y(growth(p0) + 1);
+    g.forEach((p, i) => {
+      const dx = (i - (g.length - 1) / 2) * 1.6;
+      const label = `${p.short}: cost ${pct(growth(p), p)}, schedule ${slipText(slip(p), p.phase === "Complete")}`;
+      h += `<button type="button" class="spt" data-open="${p.id}" style="left:${x + dx}%;top:${y}%;background:${phaseVar(p.phase)}" data-tip="<b>${esc(p.short)}</b>Cost ${pct(growth(p), p)}, schedule ${slipText(slip(p), p.phase === "Complete")}" aria-label="${esc(label)}"></button>`;
+    });
+    const lines = g.map(p => p.short);
+    const estW = Math.max(...lines.map(s => s.length)) * 7.2 + 8;
+    const px = x / 100 * W;
+    let pos = place[p0.id] || "right";
+    if (pos === "right" && px + 18 + estW > W) pos = "left";
+    if (pos === "left" && px - 18 - estW < 0) pos = "right";
+    const off = pos === "left" ? `left:calc(${x}% - 14px)` : pos === "right" ? `left:calc(${x}% + ${g.length > 1 ? 22 : 14}px)` : `left:${x}%`;
+    const cls = pos === "right" ? "" : pos;
+    h += `<span class="slab ${cls}" style="${off};top:${y}%">${lines.map(esc).join("<br>")}</span>`;
+  });
+  box.innerHTML = h;
+}
+function renderQuads() {
+  const pts = P.filter(p => growth(p) != null && slip(p) != null);
+  const defs = [
+    ["good", "Close to plan", "Within a year of the first target and within 50% of the first estimate"],
+    ["dear", "On time, but dearer", "Within a year of the first target, but more than 50% over"],
+    ["late", "Late, but near budget", "More than a year late, within 50% of the first estimate"],
+    ["bad", "Later and dearer", "More than a year late and more than 50% over"]
+  ];
+  document.getElementById("quads").innerHTML = defs.map(([k, t, d]) => {
+    const ps = pts.filter(p => quadOf(p) === k).sort((a, b) => growth(b) - growth(a));
+    if (!ps.length) return "";
+    return `<div class="quad ${k === "good" ? "good" : k === "bad" ? "bad" : ""}"><h3>${t} (${ps.length})</h3><p>${d}</p><div class="qitems">${ps.map(p =>
+      `<button type="button" class="qitem" data-open="${p.id}"><span>${esc(p.short)}</span><small>${pct(growth(p), p)} &middot; ${slipText(slip(p), p.phase === "Complete")}</small></button>`).join("")}</div></div>`;
+  }).join("");
+}
+renderScatter();
+renderQuads();
+let rsT;
+window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(renderScatter, 150); });
+
+/* Map */
+function renderMap() {
+  const svg = document.getElementById("map");
+  const pr = MAP.projection;
+  const proj = (lon, lat) => [((lon - pr.lon_min) * pr.scale * pr.cos), ((pr.lat_max - lat) * pr.scale)];
+  svg.setAttribute("viewBox", `0 0 ${MAP.width} ${MAP.height}`);
+  let s = MAP.states.map(st => `<path class="state" d="${st.path}"/>`).join("");
+  s += MAP.states.filter(st => st.abbr !== "ACT").map(st =>
+    `<text class="slbl" x="${st.label[0]}" y="${st.label[1]}" text-anchor="middle">${st.abbr}</text>`).join("");
+  const cities = [["Sydney", 151.21, -33.87, 12, 22], ["Melbourne", 144.96, -37.81, -10, 26, "end"], ["Brisbane", 153.03, -27.47, -12, 6, "end"], ["Adelaide", 138.6, -34.93, 10, 20], ["Hobart", 147.33, -42.88, 12, 6], ["Townsville", 146.82, -19.26, 12, -8], ["Mount Isa", 139.49, -20.73, -2, 26]];
+  s += cities.map(([n, lo, la, dx, dy, anc]) => { const [x, y] = proj(lo, la); return `<circle class="city" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><text class="clbl" x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anc || "start"}">${n}</text>`; }).join("");
+  const order = [...P].sort((a, b) => PHASES.indexOf(a.phase) - PHASES.indexOf(b.phase));
+  const orderAU = order.filter(p => p.country !== "NZ");
+  const pathD = line => line.map(([lo, la], i) => { const [x, y] = proj(lo, la); return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }).join("");
+  let halos = "", lines = "", hits = "", pins = "";
+  orderAU.forEach(p => {
+    const tipHTML = esc(`<b>${esc(p.short)}</b>${esc(p.phase)} &middot; ${esc(p.route_text)}`);
+    (p.route || []).forEach((line, i) => {
+      const d = pathD(line);
+      const isPlanned = planned(p.phase) || (p.route_planned_segments || []).includes(i);
+      halos += `<path class="halo" d="${d}"/>`;
+      lines += `<path class="route ${isPlanned ? "planned" : ""}" data-id="${p.id}" d="${d}" stroke="${phaseVar(p.phase)}"/>`;
+      hits += `<path class="hitline" data-id="${p.id}" data-open="${p.id}" data-tip="${tipHTML}" d="${d}"/>`;
+    });
+    (p.points || []).forEach(([lo, la]) => {
+      const [x, y] = proj(lo, la);
+      pins += `<rect class="pin" data-id="${p.id}" data-open="${p.id}" data-tip="${tipHTML}" x="${(x - 8).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="16" height="16" rx="3" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${phaseVar(p.phase)}"/>`;
+    });
+  });
+  svg.innerHTML = s + halos + lines + pins + hits;
+  const svgNZ = document.getElementById("mapNZ");
+  const nz = MAP.nz, pn = nz.projection;
+  const projNZ = (lon, lat) => [((lon - pn.lon_min) * pn.scale * pn.cos), ((pn.lat_max - lat) * pn.scale)];
+  svgNZ.setAttribute("viewBox", `0 0 ${nz.width} ${nz.height}`);
+  const pathNZ = line => line.map(([lo, la], i) => { const [x, y] = projNZ(lo, la); return (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1); }).join("");
+  let n = `<path class="state" d="${nz.path}"/>`;
+  n += [["Auckland", 174.76, -36.85, -10, -10, "end"], ["Wellington", 174.78, -41.29, 10, 18], ["Christchurch", 172.64, -43.53, 10, 6], ["Invercargill", 168.35, -46.41, 10, 18]].map(([nm, lo, la, dx, dy, anc]) => { const [x, y] = projNZ(lo, la); return `<circle class="city" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5"/><text class="clbl" x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anc || "start"}">${nm}</text>`; }).join("");
+  let nh = "", nl = "", nhit = "";
+  order.filter(p => p.country === "NZ").forEach(p => {
+    const tipHTML = esc(`<b>${esc(p.short)}</b>${esc(p.phase)} &middot; ${esc(p.route_text)}`);
+    (p.route || []).forEach(line => {
+      const d = pathNZ(line);
+      nh += `<path class="halo" d="${d}"/>`;
+      nl += `<path class="route ${planned(p.phase) ? "planned" : ""}" data-id="${p.id}" d="${d}" stroke="${phaseVar(p.phase)}"/>`;
+      nhit += `<path class="hitline" data-id="${p.id}" data-open="${p.id}" data-tip="${tipHTML}" d="${d}"/>`;
+    });
+  });
+  svgNZ.innerHTML = n + nh + nl + nhit;
+  const list = document.getElementById("maplist");
+  list.innerHTML = [...PHASES].reverse().map(ph => {
+    const ps = P.filter(p => p.phase === ph);
+    if (!ps.length) return "";
+    return `<div class="grp"><h3><i class="sw" style="background:${phaseVar(ph)}"></i>${ph}</h3>${ps.map(p =>
+      `<button type="button" data-open="${p.id}" data-hl="${p.id}"><span>${esc(p.short)}</span><small>${esc(p.states.join(", "))}</small></button>`).join("")}</div>`;
+  }).join("");
+  const setHL = id => {
+    [svg, svgNZ].forEach(m => {
+      m.classList.toggle("focus", !!id);
+      m.querySelectorAll(".route, .pin").forEach(el => el.classList.toggle("on", el.dataset.id === id));
+    });
+    list.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.hl === id));
+  };
+  svg.addEventListener("pointerover", e => { const t = e.target.closest("[data-id]"); setHL(t ? t.dataset.id : null); });
+  svg.addEventListener("pointerleave", () => setHL(null));
+  svgNZ.addEventListener("pointerover", e => { const t = e.target.closest("[data-id]"); setHL(t ? t.dataset.id : null); });
+  svgNZ.addEventListener("pointerleave", () => setHL(null));
+  list.addEventListener("pointerover", e => { const t = e.target.closest("[data-hl]"); setHL(t ? t.dataset.hl : null); });
+  list.addEventListener("pointerleave", () => setHL(null));
+  list.addEventListener("focusin", e => { const t = e.target.closest("[data-hl]"); setHL(t ? t.dataset.hl : null); });
+  list.addEventListener("focusout", () => setHL(null));
+}
+renderMap();
+
+/* Register */
+const reg = { q: "", state: "All", phase: "All", issue: null, sort: "latest", dir: -1 };
+const STATES = ["All", "NSW", "VIC", "QLD", "SA", "TAS", "NZ"];
+const stateChips = document.getElementById("stateChips");
+stateChips.innerHTML = STATES.map(s => `<button type="button" class="chip" id="st-${s}" data-s="${s}" aria-pressed="${s === "All"}">${s}</button>`).join("");
+stateChips.addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  reg.state = b.dataset.s;
+  stateChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+  renderRows();
+});
+const phaseSel = document.getElementById("phaseSel");
+phaseSel.innerHTML = `<option value="All">All phases</option>` + PHASES.map(p => `<option value="${p}">${p}</option>`).join("");
+phaseSel.addEventListener("change", () => { reg.phase = phaseSel.value; renderRows(); });
+document.getElementById("q").addEventListener("input", e => { reg.q = e.target.value.trim().toLowerCase(); renderRows(); });
+document.getElementById("sortSel").addEventListener("change", e => {
+  reg.sort = e.target.value; reg.dir = (reg.sort === "name" || reg.sort === "finish") ? 1 : -1; renderRows();
+});
+document.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.sort;
+  reg.dir = reg.sort === k ? -reg.dir : (k === "name" || k === "finish" || k === "phase" ? 1 : -1);
+  reg.sort = k; renderRows();
+}));
+function setIssue(key) {
+  reg.issue = key;
+  const el = document.getElementById("activeIssue");
+  el.innerHTML = key ? `<span class="active-filter">${esc(ISSUES[key].label)}<button type="button" id="clearIssue" aria-label="Clear cause filter">Clear</button></span>` : "";
+  if (key) document.getElementById("clearIssue").addEventListener("click", () => setIssue(null));
+  renderRows();
+}
+const sortVal = (p, k) => ({
+  name: p.short.toLowerCase(), phase: PHASES.indexOf(p.phase), latest: p.cost.latest ?? -1, growth: growth(p) ?? -1,
+  finish: p.schedule.latest ?? 9999, slip: slip(p) ?? -9, length: p.length_km ?? -1
+}[k]);
+function renderRows() {
+  const rows = P.filter(p => {
+    if (reg.state !== "All" && !p.states.includes(reg.state)) return false;
+    if (reg.phase !== "All" && p.phase !== reg.phase) return false;
+    if (reg.issue && !p.issues.includes(reg.issue)) return false;
+    if (reg.q) {
+      const hay = [p.name, p.short, p.owner, p.builders, p.route_text, p.summary].join(" ").toLowerCase();
+      if (!hay.includes(reg.q)) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    const va = sortVal(a, reg.sort), vb = sortVal(b, reg.sort);
+    return (va > vb ? 1 : va < vb ? -1 : 0) * reg.dir;
+  });
+  document.querySelectorAll("th button").forEach(b => b.classList.toggle("sorted", b.dataset.sort === reg.sort));
+  const ss = document.getElementById("sortSel");
+  if ([...ss.options].some(o => o.value === reg.sort)) ss.value = reg.sort;
+  document.getElementById("count").textContent = `${rows.length} of ${P.length} projects`;
+  const tb = document.getElementById("rows"), cards = document.getElementById("cards");
+  if (!rows.length) {
+    const msg = `No projects match these filters. <button type="button" class="btn" data-reset>Clear filters</button>`;
+    tb.innerHTML = `<tr><td colspan="8" class="empty">${msg}</td></tr>`;
+    cards.innerHTML = `<div class="empty">${msg}</div>`;
+    document.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", resetFilters));
+    return;
+  }
+  cards.innerHTML = rows.map(p => {
+    const g = growth(p), s = slip(p);
+    const sc = s == null ? "" : (Math.abs(s) < 0.01 ? "ok" : s > 0 ? "up" : "ok");
+    return `<button type="button" class="pcard" data-open="${p.id}">
+      <span class="pc-top"><b>${esc(p.name)}</b><span class="pill"><i class="sw" style="background:${phaseVar(p.phase)}"></i>${p.phase}</span></span>
+      <span class="pc-own">${esc(p.owner)} &middot; ${esc(p.states.join(", "))}</span>
+      <span class="pc-nums">
+        <span><em>Latest cost</em><b>${p.cost.latest != null ? money(p.cost.latest, p) : "Not set"}</b></span>
+        <span><em>Change</em><b class="${chgClass(g)}">${g == null ? "n/a" : pct(g, p)}</b></span>
+        <span><em>Forecast</em><b>${esc(p.schedule.latest_label)}</b></span>
+        <span><em>Slip</em><b class="${sc}">${s == null ? "n/a" : slipText(s, p.phase === "Complete")}</b></span>
+      </span></button>`;
+  }).join("");
+  tb.innerHTML = rows.map(p => {
+    const g = growth(p), s = slip(p);
+    return `<tr data-row="${p.id}">
+      <td><button type="button" class="pname" data-open="${p.id}">${esc(p.name)}</button><span class="own">${esc(p.owner)}</span></td>
+      <td><span class="pill"><i class="sw" style="background:${phaseVar(p.phase)}"></i>${p.phase}</span></td>
+      <td>${esc(p.states.join(", "))}</td>
+      <td class="num">${p.cost.latest != null ? money(p.cost.latest, p) : "Not set"}</td>
+      <td class="num"><span class="chg ${chgClass(g)}">${g == null ? "n/a" : pct(g, p)}</span></td>
+      <td>${esc(p.schedule.latest_label)}</td>
+      <td class="num">${s == null ? "n/a" : slipText(s, p.phase === "Complete")}</td>
+      <td class="num">${p.length_km ? p.length_km + " km" : "n/a"}</td>
+    </tr>`;
+  }).join("");
+}
+document.getElementById("rows").addEventListener("click", e => {
+  if (e.target.closest("button, a")) return;
+  const tr = e.target.closest("tr[data-row]");
+  if (tr) openDrawer(tr.dataset.row, tr.querySelector(".pname"));
+});
+function resetFilters() {
+  reg.q = ""; reg.state = "All"; reg.phase = "All";
+  document.getElementById("q").value = ""; phaseSel.value = "All";
+  stateChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.s === "All"));
+  setIssue(null);
+}
+renderRows();
+
+/* What's new */
+const fmtDate = s => { const [y, m, d] = s.split("-").map(Number); return `${d} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${y}`; };
+const pchip = id => byId[id] ? `<button type="button" class="pchip" data-open="${id}"><i class="sw" style="background:${phaseVar(byId[id].phase)}"></i>${esc(byId[id].short)}</button>` : "";
+let feedAll = false;
+function renderFeed() {
+  const items = [...DATA.changes].sort((a, b) => b.date.localeCompare(a.date));
+  const shown = feedAll ? items : items.slice(0, 5);
+  document.getElementById("feed").innerHTML = shown.map(c => `<li><span class="fd">${fmtDate(c.date)}</span><div class="ft"><span>${esc(c.text)}</span><span class="meta">${pchip(c.project)}<a href="${esc(c.src)}" target="_blank" rel="noopener">Source</a></span></div></li>`).join("");
+  const btn = document.getElementById("feedMore");
+  btn.hidden = items.length <= 5;
+  btn.textContent = feedAll ? "Show fewer" : `Show all ${items.length} updates`;
+}
+document.getElementById("feedMore").addEventListener("click", () => { feedAll = !feedAll; renderFeed(); });
+renderFeed();
+document.getElementById("upcoming").innerHTML = DATA.upcoming.map(u => `<li><b>${esc(u.when)}</b><span>${esc(u.text)}</span>${pchip(u.project)}</li>`).join("");
+
+/* Compare */
+const cmpA = document.getElementById("cmpA"), cmpB = document.getElementById("cmpB");
+const opts = [...P].sort((a, b) => a.short.localeCompare(b.short)).map(p => `<option value="${p.id}">${esc(p.short)}</option>`).join("");
+cmpA.innerHTML = opts; cmpB.innerHTML = opts;
+cmpA.value = "energyconnect"; cmpB.value = "energyconnectsa";
+function perKm(p) { return p.cost.latest != null && p.length_km ? p.cost.latest * 1000 / p.length_km : null; }
+function perMw(p) { return p.cost.latest != null && p.capacity_mw ? p.cost.latest * 1000 / p.capacity_mw : null; }
+function renderCompare() {
+  const a = byId[cmpA.value], b = byId[cmpB.value];
+  const cell = (p, f) => f(p) ?? "n/a";
+  const rows = [
+    ["Phase", p => `<span class="pill"><i class="sw" style="background:${phaseVar(p.phase)}"></i>${p.phase}</span>`],
+    ["Owner", p => esc(p.owner)],
+    ["Where", p => esc(p.states.join(", "))],
+    ["Length", p => p.length_km ? `${p.length_km} km` : "n/a"],
+    ["First estimate", p => money(p.cost.baseline, p)],
+    ["Latest estimate", p => money(p.cost.latest, p) + (p.cost.stale ? ' <span class="flag">Out of date</span>' : "")],
+    ["Cost change", p => { const g = growth(p); return g == null ? "n/a" : `<b class="${chgClass(g)}">${pct(g, p)}</b>`; }],
+    ["Per km", p => { const v = perKm(p); return v == null ? "n/a" : `${p.country === "NZ" ? "NZ$" : "$"}${v < 10 ? v.toFixed(1) : Math.round(v)}m per km`; }],
+    ["First target", p => esc(p.schedule.baseline_label)],
+    ["Forecast", p => esc(p.schedule.latest_label)],
+    ["Slip", p => { const s = slip(p); return s == null ? "n/a" : `<b class="${Math.abs(s) < 0.01 ? "ok" : s > 0 ? "up" : "ok"}">${slipText(s, p.phase === "Complete")}</b>`; }],
+    ["Contract model", p => p.pm ? esc(p.pm.contract) : "n/a"],
+    ["Cost risk", p => p.pm ? esc(p.pm.risk) : "n/a"],
+    ["Causes", p => p.issues.length ? p.issues.map(k => esc(ISSUES[k].label)).join(", ") : "None reported"],
+    ["Lesson", p => esc(p.lesson)]
+  ];
+  document.getElementById("cmpTable").innerHTML =
+    `<div class="k"></div><div class="hd"><button type="button" class="pname" data-open="${a.id}">${esc(a.short)}</button></div><div class="hd"><button type="button" class="pname" data-open="${b.id}">${esc(b.short)}</button></div>` +
+    rows.map(([k, f]) => `<div class="k">${k}</div><div>${cell(a, f)}</div><div>${cell(b, f)}</div>`).join("");
+}
+[cmpA, cmpB].forEach(s => s.addEventListener("change", renderCompare));
+document.getElementById("cmpSwap").addEventListener("click", () => { const v = cmpA.value; cmpA.value = cmpB.value; cmpB.value = v; renderCompare(); });
+renderCompare();
+
+/* Per km and per MW */
+state.unit = "km";
+function renderUnit() {
+  const km = state.unit === "km";
+  const f = km ? perKm : perMw;
+  const rows = P.filter(p => f(p) != null).sort((a, b) => f(b) - f(a));
+  const max = Math.max(...rows.map(f));
+  document.getElementById("unitSub").textContent = km
+    ? "Latest estimate divided by route length. Undersea cables, substations and synchronous condensers cost more per km than overhead lines, so read across similar projects."
+    : "Latest estimate divided by the capacity the project carries or adds. Only projects with a published capacity figure are shown.";
+  document.getElementById("unitChart").innerHTML = rows.map(p => {
+    const v = f(p);
+    const cur = p.country === "NZ" ? "NZ$" : "$";
+    const label = `${cur}${v < 10 ? v.toFixed(1) : Math.round(v)}m per ${km ? "km" : "MW"}`;
+    const basis = km ? `${money(p.cost.latest, p)} over ${p.length_km} km` : `${money(p.cost.latest, p)} for ${p.capacity_mw.toLocaleString("en-AU")} MW`;
+    return `<div class="urow">${nameCell(p)}<div class="ubar-wrap"><div class="ubar ${p.cost.stale ? "stale" : ""}" style="width:${(v / max * 100).toFixed(1)}%;background-color:${phaseVar(p.phase)}" data-tip="<b>${esc(p.short)}: ${label}</b>${esc(basis)}"></div></div><div class="uval"><b>${label}</b>${p.cost.stale ? ' <span class="flag">Out of date</span>' : ""}<small>${basis}</small></div></div>`;
+  }).join("");
+  const missing = P.filter(p => f(p) == null).map(p => p.short);
+  document.getElementById("unitNote").textContent = `Not shown, no ${km ? "length" : "capacity"} or cost published: ${missing.join(", ")}. NZ figures are in NZ dollars.`;
+}
+segCtl("unitMode", "unit", renderUnit);
+renderUnit();
+
+/* Data centres */
+const dc = DATA.datacentres;
+document.getElementById("dcGrid").innerHTML = ["au", "nz"].map(k => {
+  const c = dc[k];
+  return `<article class="dc-card"><h3>${esc(c.title)}</h3>
+    <div class="dc-stats">${c.stats.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>
+    <ul>${c.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <div class="pchips"><span class="ctl-label">Grid projects that matter here</span>${c.links.map(pchip).join("")}</div>
+    <p class="dc-src"><a href="${esc(c.source)}" target="_blank" rel="noopener">${k === "au" ? "Transgrid 2026 planning report" : "BCG: Data centres as strategic infrastructure (Feb 2026)"}</a>${c.source2 ? ` &middot; <a href="${esc(c.source2)}" target="_blank" rel="noopener">Connections chapter</a>` : ""}</p></article>`;
+}).join("");
+document.getElementById("dcList").innerHTML = `<div class="h"><span>Project</span><span>Where</span><span>Size and status</span></div>` +
+  dc.projects.map(x => `<div><span><a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(x.name)}</a></span><span>${esc(x.where)}</span><span>${esc(x.size)}</span></div>`).join("");
+
+/* Why */
+function renderWhy() {
+  const rows = Object.entries(ISSUES).map(([k, v]) => ({ k, ...v, ps: P.filter(p => p.issues.includes(k)) }))
+    .filter(r => r.ps.length).sort((a, b) => b.ps.length - a.ps.length);
+  const max = Math.max(...rows.map(r => r.ps.length));
+  document.getElementById("whyChart").innerHTML = rows.map(r => `
+    <button type="button" data-issue="${r.k}" aria-label="${esc(r.label)}: ${r.ps.length} projects. Show them in the register">
+      <span class="wl"><b>${esc(r.label)}</b><small>${esc(r.blurb)}</small></span>
+      <span class="wbar"><span class="wfill" style="width:${(r.ps.length / max * 62).toFixed(1)}%"></span><span class="wn">${r.ps.length}</span><span class="wp">${esc(r.ps.map(p => p.short).join(", "))}</span></span>
+    </button>`).join("");
+  document.getElementById("whyChart").addEventListener("click", e => {
+    const b = e.target.closest("[data-issue]"); if (!b) return;
+    filterByIssue(b.dataset.issue);
+  });
+}
+function filterByIssue(k) {
+  reg.q = ""; reg.state = "All"; reg.phase = "All";
+  document.getElementById("q").value = ""; phaseSel.value = "All";
+  stateChips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.s === "All"));
+  setIssue(k);
+  document.getElementById("register").scrollIntoView({ block: "start" });
+}
+renderWhy();
+
+/* Lessons */
+document.getElementById("lessonGrid").innerHTML = DATA.lessons.map((l, i) => `
+  <article class="lesson ${i === 0 ? "lead" : ""}"><h3>${esc(l.title)}</h3><p>${esc(l.body)}</p>
+  <div class="pchips">${l.projects.map(id => `<button type="button" class="pchip" data-open="${id}"><i class="sw" style="background:${phaseVar(byId[id].phase)}"></i>${esc(byId[id].short)}</button>`).join("")}</div></article>`).join("");
+
+/* Glossary */
+function renderGloss(q = "") {
+  const items = DATA.glossary.filter(g => !q || (g.term + " " + g.def).toLowerCase().includes(q));
+  document.getElementById("glossList").innerHTML = items.length
+    ? items.map(g => `<div><dt>${esc(g.term)}</dt><dd>${esc(g.def)}</dd></div>`).join("")
+    : `<div><dt>No match</dt><dd>Try a shorter word.</dd></div>`;
+}
+document.getElementById("gq").addEventListener("input", e => renderGloss(e.target.value.trim().toLowerCase()));
+renderGloss();
+
+/* All sources */
+const seen = new Map();
+P.forEach(p => p.sources.forEach(s => { if (!seen.has(s.url)) seen.set(s.url, s.title); }));
+document.getElementById("allSources").innerHTML = [...seen].sort((a, b) => a[1].localeCompare(b[1]))
+  .map(([u, t]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
+
+/* Drawer */
+const drawer = document.getElementById("drawer"), scrim = document.getElementById("scrim"), dBody = document.getElementById("dBody");
+const ORDER = P.map(p => p.id);
+let current = null, opener = null;
+function openDrawer(id, from) {
+  const p = byId[id]; if (!p) return;
+  closePop(); hideTip();
+  current = id; if (from) opener = from;
+  const g = growth(p), s = slip(p), done = p.phase === "Complete";
+  const vals = p.cost.history.map(h => h.value).filter(v => v != null);
+  const hmax = Math.max(...vals, 0.001);
+  const costHist = p.cost.history.map(h => `
+    <div class="hrow"><span class="when">${esc(h.when)}</span>
+      <div><div class="hbar"><i class="${h.comparable === false ? "nc" : ""}" style="width:${(h.value / hmax * 70).toFixed(1)}%"></i><b>${money(h.value, p)}</b></div>
+      <span class="lbl">${esc(h.label)}${h.comparable === false ? ". Not like for like, so not used in the change" : ""} &middot; <a href="${esc(h.src)}" target="_blank" rel="noopener">source</a></span></div></div>`).join("");
+  const schedHist = p.schedule.history.map(h => `
+    <div class="hrow"><span class="when">${esc(h.when)}</span>
+      <div><b>${esc(h.target)}</b><span class="lbl">${esc(h.label)} &middot; <a href="${esc(h.src)}" target="_blank" rel="noopener">source</a></span></div></div>`).join("");
+  const nowYear = 2026, nowMonth = 9;
+  const isFuture = w => {
+    const m = String(w).match(/(\d{4})/); if (!m) return false;
+    const y = +m[1];
+    const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].findIndex(x => String(w).startsWith(x));
+    if (y > nowYear) return true;
+    if (y < nowYear) return false;
+    if (/^Late/.test(w)) return true;
+    if (/^Mid/.test(w)) return false;
+    return mon >= 0 ? mon + 1 > nowMonth : false;
+  };
+  const facts = [
+    ["Owner", p.owner], ["Builders", p.builders], ["Route", p.route_text],
+    ["Length", p.length_km ? `${p.length_km} km${p.length_note ? ` (${p.length_note})` : ""}` : (p.length_note || null)],
+    ["Voltage", p.voltage], ["Capacity", p.capacity], ["Type", p.type], ["States", p.states.join(", ")]
+  ].filter(([, v]) => v);
+  dBody.innerHTML = `
+    <div class="dhead">
+      <div class="meta"><span class="pill"><i class="sw" style="background:${phaseVar(p.phase)}"></i>${p.phase}</span><span>${esc(p.type)}</span><span>${esc(p.states.join(", "))}</span></div>
+      <h2 id="dTitle">${esc(p.name)}</h2>
+      <p>${esc(p.summary)}</p>
+    </div>
+    <div class="dnums">
+      <div><b>${money(p.cost.latest, p)}${p.cost.stale ? ' <span class="flag">Out of date</span>' : ""}</b><span>${esc(p.cost.latest_label)}${p.cost.range ? `. Range ${money(p.cost.range[0], p)} to ${money(p.cost.range[1], p)}` : ""}</span></div>
+      <div><b class="${chgClass(g)}">${g == null ? "n/a" : pct(g, p)}</b><span>${g == null ? "No settled cost to compare" : `on the first estimate of ${money(p.cost.baseline, p)}`}</span></div>
+      <div><b>${esc(p.schedule.latest_label)}</b><span>${done ? "Finished" : "Current forecast"}</span></div>
+      <div><b class="${s == null ? "" : (Math.abs(s) < 0.01 ? "ok" : s > 0 ? "up" : "ok")}">${s == null ? "n/a" : slipText(s, done)}</b><span>${s == null ? "No first target to compare" : `against a first target of ${esc(lc(p.schedule.baseline_label))}`}</span></div>
+    </div>
+    <div class="dsec"><h3>Cost estimates over time</h3><div class="hist">${costHist}</div></div>
+    <div class="dsec"><h3>Target dates over time</h3><div class="hist">${schedHist}</div></div>
+    <div class="dsec"><h3>Milestones</h3><ol class="tl">${p.milestones.map(m => `<li class="${isFuture(m.when) ? "future" : ""}"><span class="tw">${esc(m.when)}</span><span class="tm"></span><span class="tt">${esc(m.text)}</span></li>`).join("")}</ol></div>
+    ${p.issues.length ? `<div class="dsec"><h3>What pushed it off course</h3><div class="issue-tags">${p.issues.map(k => `<button type="button" class="itag" data-issue-filter="${k}" data-tip="${esc(ISSUES[k].blurb)}">${esc(ISSUES[k].label)}</button>`).join("")}</div><p class="note">Select a cause to see every project it affected.</p></div>` : ""}
+    <div class="dsec"><h3>What a project manager can take from it</h3><p class="takeaway">${esc(p.lesson)}</p></div>
+    ${p.pm ? `<div class="dsec"><h3>Project management lens</h3><dl class="pmlens"><dt>Contract model</dt><dd>${esc(p.pm.contract)}</dd><dt>Regulation</dt><dd>${esc(p.pm.regulation)}</dd><dt>Who carries cost risk</dt><dd>${esc(p.pm.risk)}</dd></dl></div>` : ""}
+    <div class="dsec"><h3>Key facts</h3><dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>
+    <div class="dsec"><h3>Sources</h3><ul class="dsrc">${p.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></li>`).join("")}</ul></div>`;
+  const i = ORDER.indexOf(id);
+  document.getElementById("dPrev").textContent = "Previous";
+  document.getElementById("dNext").textContent = "Next";
+  document.getElementById("dPrev").dataset.to = ORDER[(i - 1 + ORDER.length) % ORDER.length];
+  document.getElementById("dNext").dataset.to = ORDER[(i + 1) % ORDER.length];
+  const wasHidden = drawer.hidden;
+  drawer.hidden = false; scrim.hidden = false;
+  document.body.style.overflow = "hidden";
+  dBody.scrollTop = 0;
+  if (wasHidden) document.getElementById("dClose").focus();
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+}
+function closeDrawer() {
+  if (drawer.hidden) return;
+  drawer.hidden = true; scrim.hidden = true; document.body.style.overflow = "";
+  hideTip();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  if (opener && document.contains(opener)) opener.focus();
+  current = null;
+}
+document.getElementById("dClose").addEventListener("click", closeDrawer);
+scrim.addEventListener("click", closeDrawer);
+["dPrev", "dNext"].forEach(id => document.getElementById(id).addEventListener("click", e => openDrawer(e.currentTarget.dataset.to)));
+dBody.addEventListener("click", e => {
+  const b = e.target.closest("[data-issue-filter]"); if (!b) return;
+  closeDrawer(); filterByIssue(b.dataset.issueFilter);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!pop.hidden) closePop(); else closeDrawer(); }
+  if (!drawer.hidden && e.key === "Tab") {
+    const f = [...drawer.querySelectorAll("button, a[href]")].filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+const startHash = (location.hash || "").slice(1);
+if (byId[startHash]) openDrawer(startHash);
+
+/* Nav highlight */
+const navLinks = [...document.querySelectorAll(".jump a")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + en.target.id));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+}
+</script>
+
+</body></html>
